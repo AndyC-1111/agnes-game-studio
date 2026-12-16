@@ -11,6 +11,10 @@ const tips={
 }
 const flying=g=>['up','right'].includes(g.mode)
 function suggestions(g,r){
+  const first=art.nature[r]||[]
+  return [...first,...usualSuggestions(g,r)]
+}
+function usualSuggestions(g,r){
   const list=tips[g.mode]
   if(list[r])return list[r]
   if(r==='C'||r==='shot')return ['C1','C2','C5','C13','C14','C15','C16','C17','H2','D4']
@@ -144,4 +148,27 @@ function goalWarning(g,m){
   if(Math.max(q.all||0,q.kills||0)>roles.filter(t=>t==='E').length)return 'Přidej další nepřátele.'
   if(q.boss&&!m.some(t=>g.foes[t]?.boss))return 'Označ nepřítele jako bosse.'
   return ''
+}
+
+const stories={
+  home:'Najdi svůj domov',
+  food:'Nasbírej jídlo a vrať se domů',
+  friend:'Najdi kamaráda'
+}
+function prepareStory(g,style,story,food,home,friend,win){
+  g.playerShot.control=g.enemyShot.control='off'
+  g.useLives=g.showScore=false
+  g.goalAction=win
+  g.rules.F=story==='food'?'none':win
+  g.goals=story==='food'?{loot:1,finish:1}:{}
+  const target=story==='friend'?art.assign(friend,'F',g):home
+  const terrain=art.nature.P[({13:3,14:4,15:1})[g.world]??0]
+  const map=levelMap(g,style).map(t=>{
+    if(t==='P')return terrain
+    if(t==='F1')return target
+    if(t[0]==='C')return story==='food'?food:'.'
+    return t
+  })
+  g.maps=[map]
+  return {F:target,C:food,P:terrain}
 }

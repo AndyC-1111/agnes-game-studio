@@ -79,19 +79,23 @@ const scrollChoices=[[false,'Podle mě'],[true,'Automaticky']]
 function wizard(first=false){
   const draft=fresh(),el=$('wizard')
   let step=0,style='blank',hazard='.',enemy='.',task='finish',win='next',values=defaults(draft)
+  let story='',food=art.nature.C[0],homeTile=art.nature.F[0],friend=art.nature.A[1]
   let heroChosen=false,worldChosen=false
   const finish=()=>{
     const result=structuredClone(draft)
     result.name=draft.name.trim()||'Moje hra'
-    let chosen
+    let chosen='.',kit
     try{
-      chosen=prepare(result,style,task,values,win,hazard,enemy)
+      if(story==='friend'&&friend===art.look(result.hero))friend=art.nature.A.find(t=>t!==friend)
+      if(story)kit=prepareStory(result,style,story,food,homeTile,friend,win)
+      else chosen=prepare(result,style,task,values,win,hazard,enemy)
       project(result)
     }catch(error){alert(error.message);return}
     el.close()
     if(first)data.items[0]=result
-    const firstTool=style==='blank'?'P':chosen!=='.'?chosen:hazard==='.'?'C1':hazard
+    const firstTool=kit?(style==='blank'?'S':story==='food'?kit.C:kit.F):style==='blank'?'P':chosen!=='.'?chosen:hazard==='.'?'C1':hazard
     openGame(first?0:data.items.push(result)-1,firstTool,hazard)
+    if(kit)Object.assign(slots,kit)
     if(chosen!=='.')slots.E=chosen
     render()
   }
@@ -100,6 +104,23 @@ function wizard(first=false){
     const body=node(el,'section')
     if(step===0){
       field(body,'Jak se tvoje hra bude jmenovat?',draft.name,v=>draft.name=v).onfocus=e=>e.target.select()
+      node(body,'h3','Zvířecí dobrodružství')
+      const row=node(body,'div','','stories')
+      for(const [id,title] of Object.entries({'':'Vlastní hra',...stories})){
+        const choice=button(row,title,()=>{
+          if(id===story)return
+          if(draft.name===(stories[story]||'Moje hra'))draft.name=stories[id]||'Moje hra'
+          story=id
+          style=id?'path':'blank'
+          hazard=enemy='.';task='finish'
+          draft.playerShot.control=draft.enemyShot.control='off'
+          if(!heroChosen)draft.hero=id?art.nature.A[id==='food'?2:0]:tips[draft.mode].A[0]
+          if(!worldChosen)draft.world=id?(id==='food'?12:11):tips[draft.mode].world[0]
+          show()
+        },id===story)
+        choice.dataset.story=id
+        if(id)preview(choice,id==='food'?food:id==='home'?homeTile:friend,draft)
+      }
       node(body,'h3','Jak se chceš pohybovat?')
       const types=node(body,'div','','types')
       const examples={
@@ -121,7 +142,7 @@ function wizard(first=false){
           if(task==='zones'&&areas(draft)===1)task='finish'
           setup()
         }).id='mapSize'
-        if(flying(draft)){
+        if(flying(draft)&&!story){
           menu(settings,'Moje střelba',[['off','Bez střelby'],['manual','Tlačítkem nebo X'],['auto','Automaticky']],
             draft.playerShot.control,v=>draft.playerShot.control=v).id='wizardFire'
           menu(settings,'Nepřátelé',[['off','Nestřílejí'],['auto','Střílejí']],draft.enemyShot.control,
@@ -138,8 +159,8 @@ function wizard(first=false){
           if(key===draft.mode)return
           draft.mode=key;draft.auto=false
           draft.width=key==='right'?42:14;draft.height=key==='up'?24:8
-          if(!heroChosen)draft.hero=tips[key].A[0]
-          if(!worldChosen)draft.world=tips[key].world[0]
+          if(!story&&!heroChosen)draft.hero=tips[key].A[0]
+          if(!story&&!worldChosen)draft.world=tips[key].world[0]
           if(!flying(draft))draft.playerShot.control=draft.enemyShot.control='off'
           values=defaults(draft);task='finish'
           for(const el of types.children)el.setAttribute('aria-pressed',el===b)
@@ -167,7 +188,24 @@ function wizard(first=false){
       node(body,'h3','Kde se hra bude odehrávat?')
       artworkPicker(body,draft,'world',draft.world,t=>{draft.world=t;worldChosen=true})
     }
-    if(step===3){
+    if(step===3&&story){
+      node(body,'h3',stories[story])
+      if(story==='friend'){
+        node(body,'p','Koho chceš najít? Stačí k sobě dojít.')
+        const friends=art.nature.A.filter(t=>t!==art.look(draft.hero))
+        if(!friends.includes(friend))friend=friends[0]
+        gallery(body,'A',draft,friend,t=>friend=t,friends)
+      }else{
+        if(story==='food'){
+          node(body,'p','Co nasbíráš? Seber všechno jídlo a pak dojdi domů.')
+          gallery(body,'C',draft,food,t=>food=t,art.nature.C)
+        }
+        node(body,'p','Kde budeš bydlet?')
+        gallery(body,'F',draft,homeTile,t=>homeTile=t,art.nature.F)
+      }
+      menu(body,'Po splnění',[['next','Na další úroveň'],['win','Vyhrát celou hru']],win,v=>win=v)
+      node(body,'p',style==='blank'?'Vlož start, cíl a dílky příběhu do mapy.':'Cestu, cíl i pravidla můžeš změnit v dílně.')
+    }else if(step===3){
       node(body,'h3',modes[draft.mode]+' · Jak vyhraješ?')
       const options=tasks(draft),params=node(body,'div')
       const taskMenu=menu(params,'Úkol',options,task,v=>{task=v;fields()})

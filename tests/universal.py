@@ -39,6 +39,26 @@ def editor(browser, errors):
     return page
 
 
+def animals(page):
+    page.tap('[data-mode=up]')
+    page.select_option("#wizardFire", "manual")
+    page.tap('[data-story=food]')
+    assert not page.locator("#wizardFire").count()
+    page.tap('[data-mode=top]')
+    wizard = page.locator("#wizard")
+    for choice in ["Vydra", "Řeka", "Rybičky"]:
+        page.tap("#wizard .gold")
+        wizard.get_by_text(choice, exact=True).tap()
+    wizard.get_by_text("Dutý strom", exact=True).tap()
+    page.tap("#wizard .gold")
+    page.reload()
+    assert page.evaluate("""p.hero==='A69'&&p.world===13&&p.maps[0].includes('C22')&&
+        p.maps[0].includes('F8')&&p.goals.loot&&p.goals.finish&&p.playerShot.control==='off'""")
+    page.evaluate(clock)
+    assert page.evaluate((root / "tests/animals.js").read_text()) == 12
+    print("Zvířecí dobrodružství – obrázky, průvodce, ukládání a 12 výher prošly.", flush=True)
+
+
 def build(page):
     page.tap('[data-mode=up]')
     page.select_option("#mapSize", "14 × 480")
@@ -203,6 +223,9 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
     tab = editor(browser, errors)
     tab.get_by_text("Přeskočit", exact=True).tap()
     examples(tab, browser, Path(work), errors)
+    tab.close()
+    tab = editor(browser, errors)
+    animals(tab)
     tab.close()
     tab = editor(browser, errors)
     build(tab)

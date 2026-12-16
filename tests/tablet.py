@@ -145,7 +145,7 @@ def test_app(ctx, url, site):
       return done
     }"""
     assert page.evaluate(update) == "redundant"
-    assert page.title() == "Agnes Game Studio 1.0.0"
+    assert page.title() == "Agnes Game Studio 1.1.0"
     js.write_bytes(original)
     for _ in range(3):
         state = page.evaluate(update)
@@ -153,7 +153,7 @@ def test_app(ctx, url, site):
             break
     assert state == "installed", state
     expect(page.locator("#update")).not_to_have_attribute("hidden", "")
-    assert page.title() == "Agnes Game Studio 1.0.0"
+    assert page.title() == "Agnes Game Studio 1.1.0"
     assert page.evaluate(read) == saved
     next_page = ctx.new_page()
     # Po ukončení posledního klienta má Chrome krátkou prodlevu před aktivací.
@@ -164,7 +164,7 @@ def test_app(ctx, url, site):
       return !reg.waiting&&reg.active?.state==='activated'
     }""", arg=url, timeout=10000)
     next_page.goto(url)
-    expect(next_page).to_have_title("Aktualizace – Agnes Game Studio 1.0.0")
+    expect(next_page).to_have_title("Aktualizace – Agnes Game Studio 1.1.0")
     assert next_page.evaluate(read) == saved
     after = next_page.evaluate("caches.keys()")
     assert set(initial) & set(after) == {foreign}

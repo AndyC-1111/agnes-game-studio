@@ -1,6 +1,6 @@
 // Pořadí obrázků je součástí formátu záloh. Nové varianty přidávej na konec.
 function artwork(){
-  const worlds=['Kouzelný les','Oběžná dráha','Hrad v mracích','Pyramidy','Pravěk','Korálový útes','Továrna','Ledovce','Noční město','Cukrová země','Sopky']
+  const worlds=['Kouzelný les','Oběžná dráha','Hrad v mracích','Pyramidy','Pravěk','Korálový útes','Továrna','Ledovce','Noční město','Cukrová země','Sopky','Les','Louka','Řeka','Rybník','Poušť']
   const catalog={
     A:['Robot','Liška','Ušák','Dinosaurus','Astronaut','Marťan','Kočka','Pes','Žába','Ponorka','Duch','Kouzelník','Rytíř','Drak','Ninja','Chobotnička'],
     P:['Zdejší půda','Dřevo','Oblak','Kov','Listí'],
@@ -23,7 +23,12 @@ function artwork(){
     ['#3b5aca','#8df6f6','#b1e6ff','#548cd0','#2c439b','#efffff'],
     ['#241357','#f469ad','#693e98','#412974','#151735','#ec77ed'],
     ['#9b69e6','#ffe5dc','#ff8eb2','#b458ad','#763482','#fff2c0'],
-    ['#35183b','#ff6726','#bb3448','#782441','#341630','#ff7134']
+    ['#35183b','#ff6726','#bb3448','#782441','#341630','#ff7134'],
+    ['#48bbbf','#ffeda3','#75c78b','#348666','#174648','#bde45b'],
+    ['#61c8ff','#fff1bc','#9cd675','#76bc58','#375759','#daef75'],
+    ['#75cbeb','#ffe3bd','#678b98','#459d89','#17465c','#7af4cb'],
+    ['#eb90b1','#ffde91','#a585aa','#497c83','#283d63','#a1ea83'],
+    ['#7266c6','#ffce86','#e78963','#c75547','#713347','#ffca62']
   ]
   const code=(r,i)=>i?r+i:r
   // Vlastní pixelové předlohy. Zápis po řádcích, tečka je průhledná.
@@ -122,6 +127,23 @@ function artwork(){
   object('C','Štít','89245','....3/..33133/331111133/311111113/311131113/.3113113/..31313/...333/....3')
   object('C','Zásoby','d4523','111111111/122444221/122444221/144444441/144444441/122444221/122444221/111111111')
   object('C','Magnet','32945','44....44/44....44/11....33/11....33/11....33/11....33/.112233/..2222')
+  // Připojuj až za původní katalog. Pořadí v každé kategorii je součástí záloh.
+  const nature={},drawNature=new Map()
+  function collection(group,kind,names){
+    nature[kind]=names.map(name=>{
+      const id=code(kind,catalog[kind].length)
+      catalog[kind].push(name)
+      ;(groups[group]??=[]).push(id)
+      drawNature.set(id,name)
+      return id
+    })
+  }
+  collection('Zvířátka','A',['Ježek','Veverka','Králíček','Vydra','Medvídek','Káčátko','Srnka','Myška'])
+  collection('Potrava','C',['Mrkev','Oříšky','Lesní plody','Žaludy','Rybičky'])
+  collection('Domovy','F',['Nora','Dutý strom','Hnízdo','Pelíšek','Jeskyně'])
+  collection('Příroda','P',['Tráva','Písek','Kameny','Mostek','Spadlý strom'])
+  collection('Příroda','D',['Voda','Keř','Lekníny','Rákosí','Kaktus'])
+  nature.world=[11,12,13,14,15]
   // Předpona mění jen funkci konkrétního dílku, např. E:A13.
   const look=t=>t[1]===':'?t.slice(2):t
   const role=(t,g)=>t[0]==='U'?g.art[Number(t.slice(1))].role:t[0]
@@ -147,6 +169,7 @@ function artwork(){
       sky.addColorStop(0,top)
       sky.addColorStop(1,bottom)
       box(sky,0,0,448,256)
+      if(world>=11){c.save();scenery(world,far,near,dark);c.restore();return}
       for(let i=0;i<78;i++){
         let x=i*157%448,y=i*i*17%143
         box('#fff9dcaa',x,y,1,1)
@@ -232,6 +255,226 @@ function artwork(){
       c.closePath();c.fill()
     }
     const ink=colors[1],white=colors[2],red=colors[3],orange=colors[4],gold=colors[5],lime=colors[6],green=colors[7],ice=colors[8],blue=colors[9],purple=colors[10],pink=colors[12],metal=colors[15]
+    function oval(color,x,y,a,b,angle=0){
+      c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,angle,0,Math.PI*2);c.fill()
+    }
+    function scenery(world,far,near,dark){
+      const cream='#fff5bd'
+      disk('#fffcca55',324,58,43);disk(cream,324,58,29)
+      for(const x of [68,217,390]){
+        const y=x%49+25
+        for(let i=-1;i<=1;i++)oval('#ffffff77',x+i*16,y+Math.abs(i)*5,24,i?6:11)
+      }
+      function plant(name,x,y,k){
+        c.save();c.translate(x,y);c.scale(k,k);natureTile(name);c.restore()
+      }
+      if(world===11){
+        for(let j=0;j<3;j++){
+          const color=[far,near,dark][j]
+          for(let x=-20+j*21;x<490;x+=61+j*20){
+            if(j===2&&x>60&&x<390)continue
+            const y=30+(x*x%87)-j*18
+            box(color,x,y,10+j*5,256)
+            for(let i=-1;i<=1;i++)disk(color,x+i*27,y+Math.abs(i)*25,42)
+            disk('#a6ee8944',x-11,y-13,30)
+          }
+        }
+        for(let i=0;i<5;i++)poly('#fffabc30',125+i*57,0,145+i*57,0,86+i*57,207,35+i*57,207)
+        oval(near,225,249,285,73)
+        for(let i=0;i<12;i++)plant('Keř',i*41-20,172+i*i%38,1.8)
+        for(let i=0;i<44;i++)disk(cream,i*83%448,48+i*i%154,1+i%2)
+      }
+      if(world===12){
+        oval(far,70,230,285,132);oval(near,390,242,300,120)
+        for(const [x,y] of [[90,103],[374,124]]){
+          poly('#fff1cd',x-12,y+25,x-6,y-17,x+6,y-17,x+12,y+25)
+          poly('#ad5256',x-12,y-15,x,y-28,x+12,y-15)
+          c.save();c.translate(x,y-12)
+          for(let i=0;i<4;i++){c.rotate(Math.PI/2);poly('white',0,0,21,14,16,19)}
+          disk(dark,0,0,4);c.restore()
+        }
+        oval('#a2d952',149,265,430,119)
+        for(let i=0;i<100;i++){
+          const x=i*97%448,y=167+i*i%90,r=(y-140)/27
+          box(near,x,y,2,r*4)
+          for(let j=0;j<5;j++)disk([white,pink,'#ffb150'][i%3],x+r*Math.cos(j*1.257),y+r*Math.sin(j*1.257),r*.78)
+          disk(gold,x,y,r*.7)
+        }
+      }
+      if(world===13||world===14){
+        for(let i=0;i<8;i++){
+          const x=i*70,y=32+i*i*13%65
+          if(world===13){
+            poly(far,x-78,150,x,y,x+83,150)
+            poly(white,x-17,y+26,x,y,x+21,y+30,x+3,y+22,x-5,y+31)
+          }else oval(far,x,144,74,30+i*i%46)
+        }
+        box(near,0,127,448,130)
+        if(world===13){
+          for(let y=127;y<256;y++){
+            const t=(y-127)/129,x=227+Math.sin(t*7)*82,w=13+t*149
+            box(cream,x-w-5,y,2*w+10,1);box('#36bfdd',x-w,y,2*w,1)
+            if(y%4===0)box('#acfaff',x+Math.sin(y*19)*w*.7,y,5+t*24,1)
+          }
+          for(const [x,y,k] of [[15,141,1.3],[44,159,.6],[350,150,.8],[367,144,1.2],[394,185,.7]]){
+            plant('Kameny',x,y,k)
+            plant('Keř',x-11,y+9,k*.8)
+          }
+          for(let i=0;i<8;i++)plant('Mostek',28+i*30,194,1)
+          for(const x of [30,252]){box('#754430',x,170,7,30);disk(cream,x+3,170,5)}
+          box('#da8650',31,175,226,4)
+        }else{
+          oval('#537ba5',213,200,270,69)
+          for(let i=0;i<62;i++)box(i%3?'#ffc383':'#bdcfef',324+Math.sin(i*42)*(12+i),134+i*1.8,4+i%22,2)
+          for(let i=0;i<8;i++)plant('Lekníny',i*57,136+i*i*9%83,.6+i*.13)
+          for(const x of [-10,26,364,402])plant('Rákosí',x,148,2.4)
+        }
+      }
+      if(world===15){
+        for(const [x,y] of [[5,65],[82,94],[228,102],[370,75]]){
+          poly(far,x-32,179,x,y,x+42,y,x+68,179)
+          poly(near,x+31,y,x+42,y,x+68,179,x+34,179)
+          box('#ffb87d',x-3,y,48,6)
+        }
+        oval('#ffd279',54,239,318,108);oval('#ed974f',424,260,314,117)
+        oval('#ffb85b',100,270,340,83)
+        for(let i=0;i<45;i++)oval('#d46a47',i*79%448,163+i*i%89,2+i%4,1)
+        plant('Kaktus',41,79,2.7);plant('Kaktus',333,137,1.5)
+      }
+    }
+    function natureTile(name,tint){
+      const cream='#fff1cb',brown='#823e30',tan='#da8650',leaf='#219259',rose='#ff87a2'
+      const coats={'Ježek':'#dc945a','Veverka':'#ed7030','Králíček':'#fff7ef','Vydra':'#995337',
+        'Medvídek':'#c37b45','Káčátko':'#ffe340','Srnka':'#e79b58','Myška':'#b8b2d8'}
+      if(coats[name]){
+        const fur=tint||coats[name],duck=name==='Káčátko',bunny=name==='Králíček'
+        const mouse=name==='Myška',deer=name==='Srnka',hog=name==='Ježek'
+        if(hog)for(let i=0;i<11;i++){
+          const a=i*.45-.67
+          poly(brown,16-11*Math.cos(a-.47),17-10*Math.sin(a-.47),16-16*Math.cos(a),17-16*Math.sin(a),16-11*Math.cos(a+.47),17-10*Math.sin(a+.47))
+        }
+        if(name==='Veverka'){
+          oval(brown,24,13,8,12);oval(fur,24,12,7,10);disk(cream,25,9,4);disk(fur,24,11,3)
+        }
+        if(name==='Vydra')oval(brown,24,26,8,3,-.48)
+        if(duck)oval(fur,14,7,2,5,-.7)
+        for(const side of [-1,1]){
+          const x=16+side*(mouse?9:bunny?5:8)
+          if(!duck&&!hog){
+            const w=bunny?3:mouse?6:deer?5:4,h=bunny?7:mouse?6:4,a=side*(deer?1:bunny ? .23 : .15)
+            oval(ink,x,8,w+1,h+1,-a);oval(fur,x,8,w,h,-a);oval(rose,x,8,w*.58,h*.72,-a)
+          }
+          oval(ink,16+side*5,28,5,3);oval(duck?orange:fur,16+side*5,28,4,2)
+        }
+        oval(ink,16,23,10,7);oval(fur,16,23,9,6);oval(cream,16,25,5,4)
+        oval(ink,16,16,12,10);oval(fur,16,16,11,9)
+        if(hog||deer)for(const x of [11,21])oval(cream,x,17,5,6)
+        if(deer)for(const x of [13,16,19])disk(cream,x,x===16?11:9,1)
+        oval(duck?orange:cream,16,20,duck?6:5,3)
+        for(const x of [11,21]){
+          oval(ink,x,16,1.9,2.6);disk(white,x-.5,15,0.8)
+          oval(rose,x===11?8:24,19,1.8,1)
+        }
+        if(name==='Vydra'||mouse)for(const x of [2,22]){
+          box(ink,x,20,8,1);box(ink,x+1,22,6,1)
+        }
+        if(duck)box('#cc5739',12,20,8,1)
+        else oval(mouse||bunny?rose:ink,16,19,2,1.5)
+        return
+      }
+      switch(name){
+        case 'Mrkev':
+          poly(brown,3,30,12,8,24,19);poly(orange,5,28,13,9,23,18)
+          disk(orange,18,14,7);box(cream,13,12,6,2);box(tan,10,19,5,2)
+          for(let i=0;i<3;i++)oval(leaf,20+4*i,6+i*2,3,6,.2+i*.55)
+          break
+        case 'Oříšky':case 'Žaludy':
+          for(const [x,y] of [[11,19],[22,14]]){
+            oval(brown,x,y,8,10);oval(tan,x,y,7,9);oval(cream,x-3,y+1,1.5,4)
+            box(brown,x,y-12,2,5)
+            if(name==='Žaludy')oval('#6d392f',x,y-6,9,4)
+            else poly(leaf,x-7,y-9,x,y-6,x+6,y-11,x+4,y-5,x-3,y-4)
+          }
+          break
+        case 'Lesní plody':
+          oval(leaf,20,7,9,4,-.5)
+          for(const [x,y] of [[10,13],[22,16],[13,23]]){
+            disk('#79214d',x,y,7);disk(x===22?purple:red,x,y-1,6);disk(white,x-2,y-3,1.6)
+          }
+          break
+        case 'Rybičky':
+          poly(orange,20,16,30,7,30,25);oval('#166aa9',13,16,12,9)
+          oval(ice,13,15,11,7);oval(blue,17,18,5,3,-.5);disk(ink,8,14,2);break
+        case 'Nora':case 'Jeskyně':case 'Dutý strom':{
+          const cave=name==='Jeskyně',tree=name==='Dutý strom'
+          if(tree){
+            poly(brown,1,30,6,21,5,2,27,2,26,21,31,30)
+            oval(tan,16,4,12,4);oval(cream,16,4,8,2);box(tan,7,9,2,11)
+          }else{
+            oval(cave?'#546084':brown,16,19,15,12)
+            for(let i=0;i<5;i++)disk(cave?metal:leaf,6+i*5,6+(i-2)**2*2,5)
+          }
+          oval(ink,16,21,8,9);oval(gold,16,28,9,2)
+          disk(rose,16,10,2);break
+        }
+        case 'Hnízdo':case 'Pelíšek':{
+          const nest=name==='Hnízdo'
+          oval(nest?brown:purple,16,20,16,10);oval(nest?tan:pink,16,16,16,9)
+          oval(nest?brown:cream,16,16,12,6)
+          if(nest)for(let i=0;i<7;i++)oval(i%2?gold:tan,5+i*3.6,22+i%3,6,1,i%2?.4:-.4)
+          else {disk(rose,14,14,3);disk(rose,18,14,3);poly(rose,11,15,21,15,16,21)}
+          break
+        }
+        case 'Tráva':case 'Písek':{
+          const sand=name==='Písek'
+          box(sand?'#e79a52':brown,0,0,32,32);box(sand?'#ffda79':leaf,0,0,32,9)
+          for(let i=0;i<6;i++){
+            disk(sand?'#ffda79':leaf,3+i*5,7,3+i%3)
+            box(sand?cream:lime,i*5,0,5,2+i%3)
+            box(sand?'#c87649':tan,i*5,16+i*i%13,3,2)
+          }
+          break
+        }
+        case 'Kameny':
+          for(const [x,y,w] of [[14,14,14],[22,23,10],[7,25,7]]){
+            oval('#485375',x,y,w,w);oval(metal,x,y-2,w*.94,w*.8);oval(white,x-2,y-w*.62,w*.42,2)
+          }
+          break
+        case 'Mostek':
+          for(let i=0;i<4;i++){box(brown,i*8,0,8,12);box(tan,i*8,1,7,7)}
+          for(const x of [2,24]){box(brown,x,9,6,23);box(tan,x,12,2,17)}
+          break
+        case 'Spadlý strom':
+          box(brown,0,0,26,22);box(tan,0,3,19,3);box(tan,7,13,16,2)
+          oval(cream,25,11,7,11);oval(tan,25,11,5,8);oval(cream,25,11,3,5);break
+        case 'Voda':
+          box('#289ddb',0,4,32,28)
+          for(let i=0;i<4;i++){disk(ice,4+i*8,5,4);box('#80eaff',i*7,12+i*i%16,7,2)}
+          break
+        case 'Keř':
+          for(const x of [8,16,24]){
+            const y=x===16?13:21
+            disk('#146251',x,y,8);disk(leaf,x,y-3,8);disk(lime,x-2,y-6,3);disk(rose,x+2,y,2)
+          }
+          break
+        case 'Lekníny':
+          oval(leaf,16,23,16,7);poly('#147666',16,23,30,27,24,30)
+          for(let i=-2;i<=2;i++)oval(i%2?pink:white,16+i*4,15+Math.abs(i)*2,3,7,i*.53)
+          disk(gold,16,20,3);break
+        case 'Rákosí':
+          for(let i=0;i<3;i++){
+            const x=7+i*8,y=i===1?6:13
+            box(leaf,x,y,2,32-y);oval(brown,x+1,y,3,6);oval(lime,x-2,24,2,8,-.52)
+          }
+          break
+        case 'Kaktus':
+          for(const [x,y] of [[6,13],[25,9]]){
+            disk(leaf,x,y,4);box(leaf,x-4,y,8,22-y);box(leaf,6,17,19,6)
+          }
+          disk(leaf,16,8,6);box(leaf,10,8,12,24);box(lime,13,8,2,22)
+          disk(rose,18,4,4);disk(gold,18,4,2);break
+      }
+    }
     function hero(i,g){
       const body=colors[g.tint||[8,4,6,7,2,6,12,13,7,5,2,11,15,3,10,12][i]]
       if(i===9){
@@ -309,6 +552,11 @@ function artwork(){
       c.save();c.translate(Math.round(x),Math.round(y))
       const use=role(t,g)
       t=look(t)
+      if(drawNature.has(t)){
+        natureTile(drawNature.get(t),use==='A'&&g.tint?colors[g.tint]:null)
+        c.restore()
+        return
+      }
       const pixel=pixels.get(t)
       if(pixel){
         let angle=0
@@ -386,5 +634,5 @@ function artwork(){
     }
     return {tile,landscape}
   }
-  return {worlds,catalog,colors,code,role,look,assign,label,groups,paint}
+  return {nature,worlds,catalog,colors,code,role,look,assign,label,groups,paint}
 }

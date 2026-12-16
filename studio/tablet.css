@@ -205,3 +205,8 @@ body.empty main>:not(dialog){display:none!important}
 #panel .mapTools button{min-height:45px}
 #sheet .pairs input{max-width:100%}
 #sheet .current{position:static!important}
+
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.stories button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;white-space:normal}
+.stories canvas{width:36px;height:36px;flex:none}
+.stories .active{background:#ffda75;color:#24183e}

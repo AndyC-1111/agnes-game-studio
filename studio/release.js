@@ -1,14 +1,14 @@
 // Generuje python tests/release.py
 const release={
-  "id": "4d63c455694c460a70fd",
+  "id": "35f348287c82f617be15",
   "files": {
-    "index.html": "sha256-+LSjGCgftfrr/A+TsyCBBGnEQ/p4+cRgbD0Ej2AEZlg=",
-    "tablet.css": "sha256-cdP5nfbSlI2n5yIvu93CKUNBBfDBPUu2HdUe/CrUZJ8=",
-    "art.js": "sha256-1OEi1O0G/daX/abCCJlQoqKv/j147ms+AyUrT7IV9Mw=",
+    "index.html": "sha256-Lk5DOPwXXIOtaL08LF1ozu5dagNSD+xVGuVRjv1AmN0=",
+    "tablet.css": "sha256-W71u8e4/6ablIvMGcGd7gT/ptSXwcyEaXUEjQVe4nEU=",
+    "art.js": "sha256-PnRQPlMmvz92sxn/UferJ+VaUA9AC+s7Cprggg6+j5E=",
     "model.js": "sha256-i5XfV/N0BMZfxDB3+Dz1i06bqtKyvEueBQDw6WrsTsA=",
-    "game.js": "sha256-7ZpozzAZ0HDVvBcthpuvaF63jnKn9p6whetmMKO2UVo=",
-    "ideas.js": "sha256-V2rx179Yk06IrJgWYOmGJgJp/h/fqgN+bEn+i9C1mBA=",
-    "workshop.js": "sha256-+kMKJCoE7e/kL9wPXmANgV/Tl+Az1E9TgtoF/iXs2Mk=",
+    "game.js": "sha256-259sPDW1bzAUv7zwIhVHclEFotlPZA4YlVeqo29Ds3I=",
+    "ideas.js": "sha256-khq3GGO+p1ribFNG+O5wZwhUmF3n1K3KlshznynFLEw=",
+    "workshop.js": "sha256-FFJ9UhgcIZCrKqxMfg0ntGyXbBAl1fagRwjFiQ5/38I=",
     "tools.js": "sha256-NI00q9cJ9F1V5pEdg8IsJKLo2msaYwG+n5fejzO/Uw8=",
     "editor.js": "sha256-E92Ct0MSpQf2W8nwpaW5SWFAJTEhX6cKIUQXayQJdHs=",
     "tablet.js": "sha256-80zkhWVfii+j6dL9wRZXIZuDC/PSbyziZE0++SCwICA=",
