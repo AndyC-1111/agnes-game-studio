@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/dilna-192.png">
+<meta name="theme-color" content="#302352">
+<title>Herní dílna</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#faf8ff;background:radial-gradient(ellipse at top left,#302352,transparent 65%),#101226;min-height:100vh;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1160px,96%);margin:auto;padding:16px 0}
+header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid #49436c}
+strong{font-size:clamp(18px,3vw,26px)}
+small{color:#70edce;margin-left:auto}
+button,a,select,input{font:inherit;font-weight:700;color:inherit;background:#303453;border:1px solid #464b73;border-radius:13px;padding:10px 14px;cursor:pointer;text-decoration:none;min-height:46px;touch-action:manipulation}
+.error{color:#ffda79;font-weight:700}
+header a{min-width:46px;text-align:center}
+button:hover,a:hover{border-color:white}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.5}
+.active{background:#7247df;border-color:#bcabff}
+.gold{background:#ffcf51;color:#2c2049;border-color:#ffe985;box-shadow:0 3px #cc803d}
+#name{background:transparent;border:0;border-bottom:2px dashed #8074ab;border-radius:0;font-size:clamp(20px,3vw,30px);flex:1;min-width:160px;padding-left:0;cursor:text}
+section nav{margin:14px 0}
+#guide{background:#403675;padding:8px 14px;margin-bottom:12px;border-radius:16px}
+#guide button{margin-left:10px}
+#layout{display:grid;grid-template-columns:1fr 254px;gap:16px;align-items:start}
+article,aside,dialog{background:#1d203b;padding:14px;border:1px solid #3a3f63;border-radius:22px;min-width:0;color:inherit}
+article nav{justify-content:space-between}
+#coords{margin-left:auto;color:#ccc6ef}
+canvas{display:block;width:100%;margin-top:12px;border-radius:12px;touch-action:none;image-rendering:pixelated}
+aside h3{margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles button{padding:6px;font-size:14px}
+.tiles canvas{width:38px;margin:auto}
+p{color:#c8c9e6}
+label,aside select,aside input,#list button{display:block;width:100%;margin:7px 0;overflow-wrap:anywhere}
+input[type=range]{padding:0;accent-color:#bb96ff}
+dialog{width:min(95%,520px)}
+dialog::backdrop{background:#08091dcc}
+dialog button{margin:4px}
+dialog nav{justify-content:space-between}
+.playing #layout{display:block}
+.playing main{max-width:min(1000px,calc((100dvh - 185px)*1.75))}
+#pad{margin-top:12px;justify-content:start;touch-action:none;user-select:none}
+#pad button{touch-action:none;width:24%;font-size:22px}
+
+@media(max-width:850px){
+#layout{display:block}aside{margin-top:10px}.tiles{grid-template-columns:repeat(4,1fr)}
+button,a,select{padding:8px;font-size:14px}article,aside{padding:8px}
+#name{font-size:20px}
+}
+@media(max-width:550px){
+#name{min-width:100%}small{order:4;width:100%}header button{margin-left:auto}
+#coords{font-size:12px}#tabs{gap:4px}
+}
+@media(max-height:850px) or (max-width:850px){
+main{padding:7px 0}
+header{padding-bottom:6px}
+section nav{margin:7px 0}
+#name{padding-block:3px}
+#guide{padding:5px 10px}
+#guide button{margin-left:4px}
+}
+@media(max-width:850px) and (orientation:landscape){
+#layout{grid-template-columns:1fr 190px;gap:8px;display:grid}
+aside{margin-top:0}
+.tiles{grid-template-columns:1fr 1fr}
+}
+@media(max-height:500px){
+.playing main{max-width:96%;padding:0}
+.playing article{display:grid;grid-template-columns:1fr 120px;padding:0}
+#hud{grid-column:span 2}
+.playing canvas{max-height:calc(100dvh - 60px);width:auto;max-width:100%;margin:4px auto}
+}
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 15% 0,#362866,transparent 58%),#101226}
+#tabs{gap:6px}
+#panel,#sheet,#wizard,#painter{overflow-wrap:anywhere}
+#panel h3{font-size:17px}
+#panel select,dialog select,dialog input{width:100%;min-width:0;padding:9px}
+#panel label,dialog label{font-weight:600;display:block;margin:12px 0}
+#panel summary{padding:12px 4px;cursor:pointer;font-weight:bold}
+#panel details{border-top:1px solid #49436c}
+#panel .wide{width:100%;margin-bottom:8px}
+#panel .tiles{margin-bottom:10px}
+.tiles,.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tiles button,.gallery button{min-width:0;overflow-wrap:anywhere;margin:0;font-size:14px;padding:6px 3px}
+.tiles canvas,.gallery canvas,.portrait canvas{display:block;width:40px;height:40px;margin:0 auto 4px;touch-action:manipulation}
+.gallery{grid-template-columns:repeat(auto-fit,minmax(min(103px,100%),1fr));margin:12px 0}
+.gallery canvas{width:54px;height:54px}
+.gallery .world{width:100%;height:auto;max-width:180px}
+.gallery.scenes{grid-template-columns:repeat(auto-fit,minmax(min(141px,100%),1fr))}
+.gallery button{background:#292c50}
+.gallery .active,.tiles .active{background:#6943cc;outline:2px solid #cebdff;outline-offset:-2px}
+.portrait{width:100%;margin-bottom:8px}
+.portrait canvas.world{width:min(190px,100%);height:auto}
+.portrait canvas{width:66px;height:66px}
+dialog{max-height:94dvh;padding:14px}
+dialog nav{gap:4px}
+dialog :is(button,input,select){margin:0}
+dialog button{margin-bottom:5px}
+dialog h3{margin:12px 0}
+#sheet,#wizard,#painter{width:min(740px,96%)}
+#sheet nav:first-child,#wizard nav:first-child{position:sticky;top:-14px;background:#1d203b;padding-block:6px;z-index:2}
+#sheet .groups{justify-content:flex-start;margin-block:8px}
+#sheet .groups button{padding:8px;font-size:14px}
+#sheet .current{background:#13162c;padding:10px;border-radius:14px}
+#sheet .current input{flex:1;min-width:130px}
+#sheet .current canvas{width:52px;margin:0}
+#studioArt{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+#pixels{width:100%;margin:0;border-radius:8px;touch-action:none}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}
+.swatches button{min-height:44px;padding:0;border-radius:10px;margin:0;border:2px solid #ffffff44}
+.swatches .active{outline:3px solid white;outline-offset:-5px;box-shadow:inset 0 0 0 5px #302c52}
+#panel .swatches{grid-template-columns:repeat(auto-fit,minmax(39px,1fr))}
+.rule{background:#2b3050;padding:10px;border-radius:12px}
+.rule span{color:#7ef4dc;font-size:13px;font-weight:800}
+.rule select{font-size:15px}
+#score{flex:1;text-align:center;min-width:65px;max-height:46px;overflow:auto;overflow-wrap:anywhere;font-size:clamp(12px,2vw,16px)}
+#coords{max-width:100%;overflow-wrap:anywhere}
+#painter p{margin:6px 0}
+@media(max-width:850px) and (orientation:portrait){
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+#panel button.wide{width:49%}
+}
+@media(max-width:570px){
+#studioArt{display:block}
+#pixels{max-width:320px;margin:auto}
+.swatches{grid-template-columns:repeat(5,1fr)}
+.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog{padding:10px}
+#hud{gap:3px}
+#hud button{padding:5px}
+}
+@media(max-height:500px){
+#pixels{max-width:76dvh;margin:auto}
+#score{font-size:12px}
+}
+/* Herní ovladač se přibalí i do samostatné hry. */
+#pad{display:flex;flex-wrap:nowrap;gap:6px}
+#pad button{flex:1;min-width:0;width:auto;padding:6px 2px;min-height:52px;font-size:19px}
+#pad #up{white-space:nowrap}
+#pad:not(.free) #up{flex:1.55;font-size:16px}
+#pad #fire{flex:1.6;background:#79efd2;color:#132039;font-size:16px}
+#pad button:active{outline:2px solid white}
+@media(max-width:400px){
+  #pad{gap:4px}
+  #pad #fire{font-size:14px;min-width:66px}
+  #pad:not(.free) #up{font-size:14px}
+}
+@media(max-height:500px){
+  .playing article{grid-template-columns:minmax(0,1fr) 120px}
+  #pad{display:grid;grid-template-columns:1fr 1fr;align-content:center;margin:0 4px 0 0}
+  #pad button{min-height:46px}
+  #pad #fire,#pad:not(.free) #up{grid-column:span 2}
+  .playing canvas{min-width:0;object-fit:contain}
+}
+</style>
+<link rel="stylesheet" href="./tablet.css">
+<main>
+<header><a href="../" aria-label="Na portál">←</a><strong>🛠 Herní dílna</strong><small id="status" role="status"></small><button data-full hidden></button><button id="library">📂 Moje hry</button></header>
+<section id="edit">
+<nav><input id="name" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Název hry" placeholder="Jméno hry"><button id="undo">↶ Zpět</button><button id="play" class="gold">▶ Vyzkoušet hru</button></nav>
+<nav id="tabs"></nav>
+</section>
+<div id="layout">
+<article>
+<nav id="levels"><select id="level" aria-label="Úroveň"></select><button id="add">＋ Úroveň</button><span id="coords">Klepni do mapy</span></nav>
+<nav id="hud" hidden><button id="back">← Do dílny</button><b id="score"></b><button id="again">↻ Znovu</button></nav>
+<canvas width="896" height="512" tabindex="0" aria-label="Mapa hry"></canvas>
+<nav id="pad" hidden>
+<button data-key="ArrowLeft" aria-label="Doleva">◀</button>
+<button data-key="ArrowRight" aria-label="Doprava">▶</button>
+<button data-key="ArrowUp" id="up" class="gold">▲ Skok</button>
+<button data-key="ArrowDown" id="down" aria-label="Dolů" hidden>▼</button>
+<button data-key="Fire" id="fire" hidden>Střelba</button>
+</nav>
+</article>
+<div id="sidebar"><div id="guide" hidden></div><aside id="panel"></aside></div>
+</div>
+<dialog><nav><strong>Moje hry</strong><button id="close">✕ Zavřít</button></nav>
+<p id="update" hidden>Nová verze je připravená. Po uložení zavři všechna okna dílny a pak ji znovu otevři.</p>
+<button id="install" hidden>Instalovat dílnu</button>
+<div id="list"></div>
+<p id="empty" hidden>Zatím tu nemáš žádné hry. Vytvoř novou nebo načti zálohu.</p>
+<button id="create" class="gold">＋ Nová hra</button>
+<h3 id="currentTitle">Aktuální hra</h3>
+<button id="download">💾 Stáhnout zálohu</button>
+<button id="upload">📥 Načíst zálohu</button><input type="file" accept=".json" hidden id="file">
+<p>Hry zůstávají jen v tomto prohlížeči. Do názvu nepiš osobní údaje. Vymazáním dat prohlížeče o ně můžeš přijít. Ulož si zálohu každé hry.</p>
+<button id="export">🎮 Stáhnout hru (HTML)</button>
+<a id="portal" href="../" hidden>← Na portál</a>
+</dialog>
+<template id="trashIcon">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7"/>
+</svg>
+</template>
+<dialog id="remove" aria-labelledby="removeTitle" aria-describedby="removeInfo removeWarning">
+<strong id="removeTitle">Smazat hru „<bdi id="removeName"></bdi>“?</strong>
+<p id="removeInfo"></p>
+<p id="removeWarning">Smazání nejde vrátit. Nejdřív si můžeš stáhnout zálohu této hry.</p>
+<button id="backupGame">💾 Stáhnout zálohu</button>
+<p id="removeError" class="error" role="alert" hidden></p>
+<nav>
+<button id="keep" autofocus>Zrušit</button>
+<button id="confirmRemove">Smazat hru</button>
+</nav>
+</dialog>
+<dialog id="wizard"></dialog>
+<dialog id="sheet"></dialog>
+<dialog id="painter"></dialog>
+</main>
+<script src="art.js"></script>
+<script src="model.js"></script>
+<script src="game.js"></script>
+<script src="ideas.js"></script>
+<script src="workshop.js"></script>
+<script src="tools.js"></script>
+<script src="editor.js"></script>
+<script src="tablet.js"></script>
+</html>
