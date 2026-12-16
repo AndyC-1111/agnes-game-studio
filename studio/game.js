@@ -24,6 +24,7 @@ function engine(){
   let g,map,roles,level,x,y,vy,ground,points,lives,end,frame,time
   let w,h,gravity,speed,jump,ticks,remaining,open,scored,levelPoints,contact,tracks
   let platform,view,camX,camY,facing,enemies,shots,nextShot,shield,kickX,kickY,kick
+  let foodOnly
   let sector,nearby,blocks,waves,wave,kills,bosses,totalBosses,totalEnemies,totalItems,visited,combined
   const keys=new Set()
   const clamp=(n,max)=>Math.max(0,Math.min(n,max))
@@ -108,6 +109,7 @@ function engine(){
     map=g.maps[level].slice()
     roles=map.map(t=>art.role(t,g))
     ticks=levelPoints=shield=kills=bosses=0;scored=false
+    foodOnly=map.every((t,i)=>roles[i]!=='C'||art.nature.C.includes(art.look(t)))
     remaining=totalItems=roles.filter(t=>t==='C').length
     visited=new Set()
     open=!Object.keys(g.rules).some(k=>enabled(k)&&(g.rules[k]==='open'||g.bonus[k]==='open'))
@@ -199,7 +201,7 @@ function engine(){
   function goalHud(hud){
     const q=g.goals
     if(q.items)hud.push('Předměty '+(totalItems-remaining)+'/'+q.items)
-    if(q.loot)hud.push('Poklady '+remaining)
+    if(q.loot)hud.push(foodOnly&&totalItems?'Jídlo '+(totalItems-remaining)+'/'+totalItems:'Poklady '+remaining)
     if(q.points)hud.push('Body '+levelPoints+'/'+q.points)
     if(q.kills||q.all)hud.push('Poraz '+kills+'/'+(q.all?totalEnemies:q.kills))
     if(q.boss)hud.push('Boss '+bosses)
