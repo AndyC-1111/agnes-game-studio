@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const game=engine(), canvas=document.querySelector('canvas'), dialog=document.querySelector('dialog')
-const key='herni-dilna-v1'
+const key='agnes-game-studio-v1'
 let data={items:[{...fresh(),maps:[board(14)]}],current:0,tour:1}
 let saved=null,warning='',pending=false
 try{

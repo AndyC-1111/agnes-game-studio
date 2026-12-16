@@ -1,7 +1,7 @@
 // Jedna ověřená sada souborů pro všechny otevřené karty téže verze.
 importScripts('./release.js')
 const scope=self.registration.scope
-const prefix='herni-dilna:'+scope+':'
+const prefix='agnes-game-studio:'+scope+':'
 const cacheName=prefix+release.id
 const files=new Map(Object.entries(release.files).map(([path,hash])=>[new URL(path,scope).href,hash]))
 

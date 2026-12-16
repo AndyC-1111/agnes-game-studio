@@ -72,10 +72,18 @@ def test_app(ctx, url, site):
     page.on("pageerror", lambda e: errors.append(str(e)))
     dev = ctx.new_cdp_session(page)
     dev.send("Page.enable")
+    page.goto(url + "../")
+    foreign = "herni-dilna:" + url.replace("/agnes-game-studio/", "/games/") + ":old"
+    page.evaluate("""async name=>{
+      localStorage.setItem('herni-dilna-v1','cizí hra')
+      const cache=await caches.open(name)
+      await cache.put('./studio/index.html',new Response('cizí obsah'))
+    }""", foreign)
     page.goto(url)
     manifest = dev.send("Page.getAppManifest")
     assert not manifest["errors"]
     assert manifest["manifest"]["startUrl"] == manifest["manifest"]["scope"] == url
+    assert manifest["manifest"]["id"] == url
     assert manifest["manifest"]["display"] == "kStandalone"
     page.locator("#wizard select").first.select_option("path")
     page.get_by_text("Přeskočit", exact=True).tap()
@@ -101,10 +109,10 @@ def test_app(ctx, url, site):
             page.tap("#back")
     page.fill("#name", "Moje kresba")
     expect(page.locator("#status")).to_have_text("✓ Uloženo")
-    read = "localStorage.getItem('herni-dilna-v1')"
+    read = "localStorage.getItem('agnes-game-studio-v1')"
     saved = page.evaluate(read)
     assert json.loads(saved)["items"][0]["art"]
-    page.evaluate("caches.open('jina-aplikace').then(()=>true)")
+
     initial = page.evaluate("caches.keys()")
     ctx.set_offline(True)
     page.reload()
@@ -137,7 +145,7 @@ def test_app(ctx, url, site):
       return done
     }"""
     assert page.evaluate(update) == "redundant"
-    assert page.title() == "Herní dílna"
+    assert page.title() == "Agnes Game Studio 1.0.0"
     js.write_bytes(original)
     for _ in range(3):
         state = page.evaluate(update)
@@ -145,7 +153,7 @@ def test_app(ctx, url, site):
             break
     assert state == "installed", state
     expect(page.locator("#update")).not_to_have_attribute("hidden", "")
-    assert page.title() == "Herní dílna"
+    assert page.title() == "Agnes Game Studio 1.0.0"
     assert page.evaluate(read) == saved
     next_page = ctx.new_page()
     # Po ukončení posledního klienta má Chrome krátkou prodlevu před aktivací.
@@ -156,16 +164,23 @@ def test_app(ctx, url, site):
       return !reg.waiting&&reg.active?.state==='activated'
     }""", arg=url, timeout=10000)
     next_page.goto(url)
-    expect(next_page).to_have_title("Aktualizace – Herní dílna")
+    expect(next_page).to_have_title("Aktualizace – Agnes Game Studio 1.0.0")
     assert next_page.evaluate(read) == saved
     after = next_page.evaluate("caches.keys()")
-    assert set(initial) & set(after) == {"jina-aplikace"}
+    assert set(initial) & set(after) == {foreign}
     assert len(after) == 2
+    assert next_page.evaluate("localStorage.getItem('herni-dilna-v1')") == "cizí hra"
+    assert next_page.evaluate("""async name=>{
+      const cache=await caches.open(name)
+      return (await cache.match('./index.html')).text()
+    }""", foreign) == "cizí obsah"
     assert not errors, errors
 
 
 with TemporaryDirectory() as work, sync_playwright() as pw:
-    site = Path(work) / "games"
+    site = Path(work) / "agnes-game-studio"
+    site.mkdir()
+    copy(root / "index.html", site)
     copytree(root / "studio", site / "studio")
     (site / "tests").mkdir()
     copy(root / "tests/release.py", site / "tests")
@@ -175,7 +190,7 @@ with TemporaryDirectory() as work, sync_playwright() as pw:
         context = pw.chromium.launch_persistent_context(
             Path(work) / "profile", executable_path=which("chromium"),
             has_touch=True, is_mobile=True, viewport=dict(width=800, height=480))
-        test_app(context, f"http://127.0.0.1:{server.server_port}/games/studio/", site)
+        test_app(context, f"http://127.0.0.1:{server.server_port}/agnes-game-studio/studio/", site)
         context.close()
     finally:
         server.shutdown()
