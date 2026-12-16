@@ -7,11 +7,11 @@ import json
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-url = "http://localhost/games/"
+url = "http://localhost/agnes-game-studio/"
 
 
 def local(route):
-    # Simulace statického webu pod /games/ bez přístupu k síti.
+    # Simulace statického webu pod /agnes-game-studio/ bez přístupu k síti.
     target = route.request.url
     if not target.startswith(url):
         route.abort()
@@ -26,8 +26,8 @@ def local(route):
 def verify(page, folder):
     page.route("**/*", local)
     page.goto(url)
-    assert page.locator(".slot").count() == 2
-    page.tap("header a")
+    expect(page.locator("h1")).to_have_text("Agnes Game Studio")
+    page.tap("main a")
     page.locator("#wizard select").first.select_option("path")
     page.tap("#wizard button.gold")
     page.get_by_text("Drak", exact=True).tap()

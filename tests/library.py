@@ -28,7 +28,7 @@ def start(browser, profile, url, errors, offline=False):
 
 
 def stored(page):
-    return page.evaluate("JSON.parse(localStorage.getItem('herni-dilna-v1'))")
+    return page.evaluate("JSON.parse(localStorage.getItem('agnes-game-studio-v1'))")
 
 
 def confirm(page):
@@ -48,7 +48,7 @@ def run(browser, folder, url):
     other = dict(first, world=6)
     last = dict(first, name="<b>Poslední</b>", world=2)
     seed = dict(items=[first, other, last], current=1, tour=0)
-    page.evaluate("d=>localStorage.setItem('herni-dilna-v1',JSON.stringify(d))", seed)
+    page.evaluate("d=>localStorage.setItem('agnes-game-studio-v1',JSON.stringify(d))", seed)
     page.reload()
     page.fill("#name", "Otevřená")
     expect(page.locator("#status")).to_have_text("✓ Uloženo")
@@ -153,11 +153,11 @@ def run(browser, folder, url):
 with TemporaryDirectory() as work, sync_playwright() as pw:
     folder = Path(work)
     site = folder / "site"
-    copytree(Path(__file__).resolve().parents[1] / "studio", site / "games/studio")
+    copytree(Path(__file__).resolve().parents[1] / "studio", site / "agnes-game-studio/studio")
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=site)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            run(pw.chromium, folder, f"http://127.0.0.1:{server.server_port}/games/studio/")
+            run(pw.chromium, folder, f"http://127.0.0.1:{server.server_port}/agnes-game-studio/studio/")
         finally:
             server.shutdown()
     print("Knihovna, smazání, zálohy i dva restarty bez sítě prošly.")

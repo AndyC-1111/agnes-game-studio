@@ -1,7 +1,7 @@
 {
-  "id": "/games/studio/",
-  "name": "Herní dílna",
-  "short_name": "Herní dílna",
+  "id": "/agnes-game-studio/studio/",
+  "name": "Agnes Game Studio",
+  "short_name": "Agnes Studio",
   "description": "Vytvoř si vlastní hru, nakresli hrdinu a vyzkoušej pravidla.",
   "lang": "cs",
   "start_url": "./",

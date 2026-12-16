@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
-url = "http://localhost/games/studio/"
+url = "http://localhost/agnes-game-studio/studio/"
 clock = """() => {
   let tick,now=0
   window.requestAnimationFrame=fn=>{tick=fn}
