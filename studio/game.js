@@ -7,11 +7,20 @@ function engine(){
   let theme=''
   function sprite(t,x,y,g){
     const id=art.look(t),own=id[0]==='U'
-    const cache=own?custom:icons,key=own?g.art[Number(id.slice(1))]:t
+    const drawing=own&&!(t===g.hero&&g.shopTint)
+    const cache=drawing?custom:icons,key=drawing?g.art[Number(id.slice(1))]:t
     if(!cache.has(key)){
       const bitmap=document.createElement('canvas')
       bitmap.width=bitmap.height=32
-      art.paint(bitmap.getContext('2d')).tile(t,0,0,g)
+      const brush=bitmap.getContext('2d')
+      art.paint(brush).tile(t,0,0,g)
+      // Vlastní kresby a předměty v roli hrdiny nemají vlastní barevnou paletu postav.
+      if(t===g.hero&&id[0]!=='A'&&g.shopTint){
+        brush.globalCompositeOperation='source-atop'
+        brush.globalAlpha=.55
+        brush.fillStyle=art.colors[g.tint]
+        brush.fillRect(0,0,32,32)
+      }
       cache.set(key,bitmap)
     }
     c.drawImage(cache.get(key),Math.round(x),Math.round(y))
@@ -29,6 +38,107 @@ function engine(){
   const keys=new Set()
   const clamp=(n,max)=>Math.max(0,Math.min(n,max))
   const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}
+  // Stav rozehrané hry nikdy nezapisujeme do projektu.
+  let coins,owned,original,player,context
+  const panel=document.createElement('dialog')
+  document.body.append(panel)
+  function unlock(){
+    if(!g||end)return
+    if(window.AudioContext&&g.effectsVolume){
+      context??=new AudioContext()
+      if(context.state==='suspended')context.resume().catch(()=>{})
+    }
+    if(player&&player.paused&&g.musicVolume)player.play().catch(()=>{})
+  }
+  for(const event of ['pointerdown','keydown','click'])window.addEventListener(event,unlock)
+  function sound(id){
+    if(!context||!g.effectsVolume)return
+    const [from,to,duration]={
+      jump:[250,770,.13],collect:[840,1400,.09],gain:[480,1600,.32],
+      loss:[450,65,.4],hit:[140,42,.1],buy:[1300,700,.17],finish:[310,1800,.57]
+    }[id]
+    const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime
+    osc.frequency.setValueAtTime(from,now)
+    osc.frequency.exponentialRampToValueAtTime(to,now+duration)
+    gain.gain.setValueAtTime(0,now)
+    gain.gain.linearRampToValueAtTime(g.effectsVolume*.0015,now+.006)
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
+    osc.connect(gain).connect(context.destination)
+    osc.start(now);osc.stop(now+duration)
+  }
+  function addLives(amount){
+    if(!g.useLives||!amount||lives>=g.maxLives)return
+    lives=Math.min(g.maxLives,lives+amount)
+    sound('gain')
+  }
+  function option(tag,text,click){
+    const el=document.createElement(tag)
+    el.textContent=text
+    if(click)el.onclick=click
+    panel.append(el)
+    return el
+  }
+  function pause(title){
+    keys.clear();jumpUntil=0;fireOnce=false
+    panel.replaceChildren()
+    option('button','✕ Zpět',()=>panel.close())
+    option('h3',title)
+    if(!panel.open)panel.showModal()
+  }
+  panel.onclose=()=>{time=performance.now()}
+  $('#audio').onclick=()=>{
+    pause('Zvuk')
+    for(const [key,name] of [['musicVolume','Hudba'],['effectsVolume','Efekty']]){
+      if(key==='musicVolume'&&!player)continue
+      const input=document.createElement('input')
+      Object.assign(input,{type:'range',min:0,max:100,value:g[key]})
+      const label=option('label',name)
+      label.append(input)
+      const mute=option('button','',()=>{
+        input.value=g[key]?0:last
+        input.oninput()
+      })
+      let last=g[key]||50
+      function describe(){
+        mute.textContent=(g[key]?'Vypnout':'Zapnout')+(key==='musicVolume'?' hudbu':' efekty')
+      }
+      describe()
+      input.oninput=()=>{
+        g[key]=+input.value
+        if(g[key])last=g[key]
+        describe()
+        if(key==='musicVolume'){
+          player.volume=g[key]/100
+          if(g[key])unlock()
+          else player.pause()
+        }
+      }
+      if(key==='effectsVolume')input.onchange=()=>{unlock();sound('collect')}
+    }
+  }
+  $('#market').onclick=function market(){
+    if(!g.shop||end)return
+    pause('Obchůdek • Mince '+coins+(g.useLives?' • ♥ '+lives+'/'+g.maxLives:''))
+    option('button','Původní vzhled',()=>{Object.assign(g,original);market()})
+    for(const {id,name,hero,tint} of products()){
+      const price=g.prices[id],life=id==='life',paid=owned.has(id)
+      if(!price||life&&!g.useLives)continue
+      const full=life&&lives>=g.maxLives
+      const btn=option('button',name+' · '+(full?'Plno':paid?'Obléct':price+' 🪙'),()=>{
+        if(!paid){
+          if(coins<price||life&&lives>=g.maxLives)return
+          coins-=price
+          if(!life)owned.add(id)
+          sound('buy')
+        }
+        if(life)addLives(1)
+        if(hero)g.hero=hero
+        if(tint){g.tint=tint;g.shopTint=true}
+        market()
+      })
+      btn.disabled=full||!paid&&coins<price
+    }
+  }
   function viewport(data,zoom=1){
     const base=data.width===21||data.height===12?21:14
     const cols=Math.round(base/zoom),rows=Math.round(cols*4/7)
@@ -41,7 +151,7 @@ function engine(){
   sky.scale(2,2)
   let lastWorld=-1,jumpUntil=0,fireOnce=false
   function draw(data,board,editing=true,left=0,top=0,zoom=1){
-    const stamp=[data.world,data.tint,data.mode,data.hero].join('/')
+    const stamp=[data.world,data.tint,data.mode,data.hero,data.shopTint].join('/')
     if(stamp!==theme){icons.clear();theme=stamp}
     if(lastWorld!==data.world){
       art.paint(sky).landscape(data.world)
@@ -219,7 +329,7 @@ function engine(){
     if(combined&&!met&&(action==='next'||action==='win'))return false
     switch(action){
       case 'points':points+=g.reward;levelPoints+=g.reward;break
-      case 'life':if(g.useLives)lives++;break
+      case 'life':addLives(1);break
       case 'speed':speed=Math.min(360,speed+50);break
       case 'jump':jump=Math.min(7,jump+1);break
       case 'open':open=true;break
@@ -230,6 +340,7 @@ function engine(){
       case 'reset':spawn();return true
       case 'hurt':
       case 'lose':
+        if(g.useLives)sound('loss')
         if(g.goals.clean){end='Ztráta života!';return true}
         shield=ticks+120
         if(g.useLives&&(lives-=damage)<=0){
@@ -240,14 +351,16 @@ function engine(){
         if(action==='lose'){spawn();return true}
         break
       case 'next':
+        sound('finish')
         if(level+1<g.maps.length){level++;load();return true}
         end='Výhra! 🏆';return true
-      case 'win':end='Výhra! 🏆';return true
+      case 'win':sound('finish');end='Výhra! 🏆';return true
       case 'end':end='Konec hry';return true
     }
     return false
   }
   function enemyEvent(event,i,power=1){
+    sound('hit')
     const action=g.rules[event]
     if((action==='hurt'||action==='lose')&&ticks<shield)return false
     // Bonus patří k této úrovni, proto ho přičteme před případným přechodem.
@@ -332,6 +445,7 @@ function engine(){
     if(!solid(edge,y)&&!solid(edge,y+25.99))x=nx
     if(platform){
       if(ground&&(keys.has('ArrowUp')||performance.now()<jumpUntil)){
+        sound('jump')
         vy=-Math.sqrt(2*gravity*(jump*32+0.5))-gravity/240
         jumpUntil=0
       }
@@ -383,8 +497,19 @@ function engine(){
       if(t==='F'){finish=true;continue}
       touching.add(i)
       if(contact.has(i))continue
-      if(t==='C'){map[i]=roles[i]='.';remaining--}
-      const action=g.rules[t]
+      let action=g.rules[t]
+      if(t==='H')sound('hit')
+      if(t==='C'){
+        sound('collect')
+        const reward=g.rewards[map[i]]
+        map[i]=roles[i]='.';remaining--
+        if(g.shop)coins+=reward?.coins??1
+        if(reward){
+          points+=reward.points;levelPoints+=reward.points
+          addLives(reward.lives)
+          if(action==='points'||action==='life')action='none'
+        }
+      }
       const moved=act(action)
       if(moved&&action!=='reset')return
       if(t==='C'&&!remaining&&act(g.rules.complete))return
@@ -400,10 +525,12 @@ function engine(){
     else if(reached)act(g.rules.F)
   }
   function loop(now){
+    if(panel.open){frame=requestAnimationFrame(loop);return}
     time=Math.max(time,now-100)
     while(time<now&&!end){step();time+=1000/120}
     draw(g,map,false,camX,camY)
     const hud=[end||'Úroveň '+(level+1)]
+    if(g.shop)hud.push('🪙 '+coins)
     if(g.useLives)hud.push('♥ '+lives)
     if(combined)goalHud(hud)
     if(g.showScore&&!g.goals.points)hud.push('Body '+points)
@@ -414,18 +541,32 @@ function engine(){
     const score=$('#score')
     if(score.textContent!==text)score.textContent=text
     if(end){
+      $('#market').disabled=true
+      player?.pause()
       c.fillStyle='#151435ed';c.fillRect(80,94,288,66)
       c.fillStyle='white';c.font='bold 23px system-ui';c.textAlign='center';c.fillText(end,224,135)
     }else frame=requestAnimationFrame(loop)
   }
   function stop(){
+    player?.pause();player=null
+    panel.close()
     cancelAnimationFrame(frame);keys.clear();fireOnce=false;jumpUntil=0;g=null
   }
   function start(data,n=0){
     stop()
-    g=data;w=g.width;h=g.height;view=viewport(g);platform=g.mode==='platform'
+    g={...data}
+    coins=0;owned=new Set();original={hero:g.hero,tint:g.tint,shopTint:false}
+    $('#market').disabled=false
+    $('#market').hidden=!g.shop
+    if(g.track){
+      player=new Audio(music[g.track])
+      player.loop=true;player.volume=g.musicVolume/100
+    }
+    end=''
+    unlock()
+    w=g.width;h=g.height;view=viewport(g);platform=g.mode==='platform'
     combined=Object.keys(g.goals).length>0
-    level=n;lives=g.lives;points=0;end='';load()
+    level=n;lives=g.lives;points=0;load()
     $('#again').onclick=()=>start(data,n)
     controls()
     time=performance.now();loop(time)
@@ -440,7 +581,7 @@ function engine(){
     $('#up').setAttribute('aria-label',platform?'Skok':'Nahoru')
   }
   for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
-    if(!g)return
+    if(!g||panel.open)return
     const key=e.code==='Space'?'ArrowUp':e.code==='KeyX'?'Fire':e.key
     if(!key.startsWith('Arrow')&&key!=='Fire')return
     e.preventDefault()
@@ -462,4 +603,16 @@ function engine(){
     btn.oncontextmenu=e=>e.preventDefault()
   })
   return {start,stop,draw,icon,viewport}
+}
+
+function products(){
+  return [
+    {id:'life',name:'♥ Život navíc'},
+    {id:'fox',name:'Liška',hero:'A1'},
+    {id:'dragon',name:'Drak',hero:'A13'},
+    {id:'wizard',name:'Kouzelník',hero:'A11'},
+    {id:'pink',name:'Růžová',tint:12},
+    {id:'green',name:'Zelená',tint:6},
+    {id:'blue',name:'Modrá',tint:9}
+  ]
 }

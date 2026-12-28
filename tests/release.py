@@ -7,7 +7,7 @@ import sys
 
 studio = Path(__file__).resolve().parents[1] / "studio"
 output = studio / "release.js"
-paths = ["index.html", "tablet.css", "art.js", "model.js", "game.js", "ideas.js", "workshop.js",
+paths = ["index.html", "tablet.css", "art.js", "model.js", "game.js", "music.js", "ideas.js", "workshop.js",
          "tools.js", "editor.js", "tablet.js", "manifest.webmanifest", "icons/dilna-192.png",
          "icons/dilna-512.png", "icons/dilna-maskable.png"]
 files = {}

@@ -1,7 +1,7 @@
 const art=artwork()
 const categories={A:'Hrdinové',P:'Plošiny',C:'Poklady',H:'Nebezpečí',E:'Nepřátelé',S:'Start',F:'Cíle',D:'Dekorace'}
 const tiles={P:'Plošina',C:'Poklad',H:'Nebezpečí',E:'Nepřítel',S:'Start',F:'Cíl',D:'Dekorace','.':'Guma'}
-const ranges={speed:['Rychlost',90,250,10],jump:['Výška skoku v políčkách',1,5,1],gravity:['Gravitace',400,1600,100],lives:['Životy',1,9,1]}
+const ranges={speed:['Rychlost',90,250,10],jump:['Výška skoku v políčkách',1,5,1],gravity:['Gravitace',400,1600,100],lives:['Životy na začátku',1,99,1],maxLives:['Nejvíc životů',1,99,1]}
 const events={C:'seberu poklad',E:'potkám nepřítele',H:'se dotknu nebezpečí',F:'dorazím do cíle',complete:'mám všechny poklady',score:'získám dost bodů',time:'vyprší čas',empty:'dojdou životy'}
 const actions={none:'Nic se nestane',points:'Přičti body',life:'Přidej život',lose:'Uber život a vrať mě',speed:'Zrychli mě',jump:'Zvyš můj skok',reset:'Vrať mě na start',open:'Otevři cíl',next:'Další úroveň',win:'Vyhraju hru',end:'Ukonči hru'}
 const choices={
@@ -122,7 +122,8 @@ function shot(enemy){
 function fresh(){
   const rules=Object.fromEntries(Object.keys(events).map(k=>[k,choices[k][0]]))
   Object.assign(rules,{stomp:'touch',hit:'damage',struck:'hurt',defeat:'none',clear:'none'})
-  return {version:4,goals:{},goalAction:'next',foes:{},stars:[],recent:[],
+  return {maxLives:99,rewards:{},shop:false,prices:{},track:0,musicVolume:45,effectsVolume:55,
+    version:4,goals:{},goalAction:'next',foes:{},stars:[],recent:[],
     name:'Moje hra',world:0,hero:'A',heroName:'',tint:0,speed:160,jump:3,gravity:900,lives:3,
     reward:1,all:false,art:[],names:{},width:14,height:8,maps:[],rules,
     mode:'platform',auto:false,enemyLives:1,playerShot:shot(false),enemyShot:shot(true),
@@ -211,6 +212,7 @@ function project(raw){
   need(record(raw)&&[1,2,3,4].includes(raw.version)&&short(raw.name))
   const p=fresh()
   for(const [k,[,min,max,step]] of Object.entries(ranges)){
+    if(k==='maxLives'&&raw[k]===undefined)continue
     need(between(raw[k],min,max)&&raw[k]%step===0)
     p[k]=raw[k]
   }
@@ -260,6 +262,29 @@ function project(raw){
     if(p.mode!=='platform')need(!Object.values(p.rules).includes('jump'))
   }
   else p.height=p.width*4/7
+  need(p.lives<=p.maxLives)
+  for(const k of ['track','musicVolume','effectsVolume']){
+    if(raw[k]===undefined)continue
+    need(between(raw[k],0,k==='track'?3:100))
+    p[k]=raw[k]
+  }
+  if(raw.shop!==undefined){need(typeof raw.shop==='boolean');p.shop=raw.shop}
+  if(raw.prices!==undefined){
+    need(record(raw.prices))
+    for(const [id,cost] of Object.entries(raw.prices)){
+      need(products().some(item=>item.id===id)&&between(cost,1,999))
+      p.prices[id]=cost
+    }
+  }
+  if(raw.rewards!==undefined){
+    need(record(raw.rewards))
+    for(const [t,r] of Object.entries(raw.rewards)){
+      need(known.has(t)&&art.role(t,p)==='C'&&record(r))
+      const {points,coins,lives}=r
+      need(between(points,0,999)&&between(coins,0,999)&&between(lives,0,99))
+      p.rewards[t]={points,coins,lives}
+    }
+  }
   need(known.has(p.hero)&&art.role(p.hero,p)==='A')
   p.maps=raw.maps.map(m=>{
     need(Array.isArray(m)&&m.length===p.width*p.height)
@@ -301,5 +326,7 @@ function publication(p){
   const playerShot=visible(p.playerShot,false),enemyShot=visible(p.enemyShot,true)
   const foes={}
   for(const m of p.maps)for(const t of m)if(p.foes[t])foes[include(t)]=p.foes[t]
-  return {...p,hero,maps,art:drawings,names,playerShot,enemyShot,foes,recent:[],stars:[]}
+  const rewards={}
+  for(const m of p.maps)for(const t of m)if(p.rewards[t])rewards[include(t)]=p.rewards[t]
+  return {...p,rewards,hero,maps,art:drawings,names,playerShot,enemyShot,foes,recent:[],stars:[]}
 }

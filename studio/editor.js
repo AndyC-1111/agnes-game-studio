@@ -135,6 +135,8 @@ function shooting(panel,key){
   if(!enemy&&config.control==='manual')node(panel,'p','Drž směr a druhým prstem Střelbu. Na klávesnici drž X.')
 }
 function rulesPanel(panel){
+  button(panel,'💎 Odměny za poklady',()=>rewardSheet()).className='shortcut'
+  button(panel,'🛒 Obchůdek',shopSheet).className='shortcut'
   function row(k,event,allowed,enemy=false){
     const box=node(panel,'div','','rule')
     const label=node(box,'label')
@@ -278,7 +280,14 @@ function render(){
       const input=node(l,'input')
       Object.assign(input,{type:'range',min,max,step,value:p[k]})
       input.oninput=()=>value.textContent=input.value
-      input.onchange=()=>{remember();p[k]=+input.value;save()}
+      input.onchange=()=>{
+        remember();p[k]=+input.value
+        if(p.lives>p.maxLives){
+          if(k==='lives')p.maxLives=p.lives
+          else p.lives=p.maxLives
+          render()
+        }else save()
+      }
     }
     if(p.mode==='platform'){
       panel.append('Silnější gravitace tě rychleji stáhne dolů.')
@@ -296,6 +305,10 @@ function render(){
       node(d,'summary',title);node(d,'p',text)
     }
   }else{
+    node(panel,'h3','Hudba a zvuky')
+    adjust(panel,'track','Hudba',[[0,'Bez hudby'],[1,'Veselý les'],[2,'Dobrodružná cesta'],[3,'Tajemný svět']])
+    numberField(panel,'musicVolume','Hudba v % (0 vypne)',0,100)
+    numberField(panel,'effectsVolume','Efekty v % (0 vypne)',0,100)
     shooting(panel,'playerShot')
     shooting(panel,'enemyShot')
     numberField(panel,'enemyLives','Životy nepřítele',1,9)
@@ -632,10 +645,12 @@ $('export').onclick=()=>{
   article.querySelector('#score').textContent=''
   const json=JSON.stringify(publication(p)).replaceAll('<','\\u003c')
   download(`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>Hra</title>${document.querySelector('style').outerHTML}
   <body class="playing"><main>${article.outerHTML}</main>
-  <script>const project=JSON.parse(${JSON.stringify(json)});document.title=project.name;${artwork.toString()}
+  <script>const music=${JSON.stringify({[p.track]:music[p.track]})}
+  ${products.toString()}
+  const project=JSON.parse(${JSON.stringify(json)});document.title=project.name;${artwork.toString()}
 (${engine.toString()})().start(project)</script></body></html>`,'html','text/html')
 }
 if(saved===null&&!warning)wizard(true)
