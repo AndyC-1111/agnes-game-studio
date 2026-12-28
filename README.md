@@ -37,4 +37,5 @@ python tests/library.py
 python tests/modes.py
 python tests/universal.py
 python tests/tablet.py
+python tests/economy_browser.py
 ```

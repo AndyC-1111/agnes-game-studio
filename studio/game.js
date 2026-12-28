@@ -474,13 +474,15 @@ function engine(){
         const name=item.kind==='life'?'♥ Život navíc':item.kind==='skin'?'Nový hrdina: '+art.label(item.image,g):'Nová barva'
         if(item.kind!=='life'){
           const pic=add(box,'canvas');pic.width=pic.height=48
-          icon(pic,item.kind==='skin'?item.image:g.hero,{...g,tint:item.kind==='tint'?item.tint:0})
+          icon(pic,item.kind==='skin'?item.image:hero,{...g,tint:item.kind==='tint'?item.tint:0})
         }
         add(box,'span',name)
         const has=owned.has(i),full=item.kind==='life'&&lives>=(g.maxLives??99)
-        const b=add(box,'button',has?'Nasadit':full?'Plný počet životů':'Koupit · '+item.price+' 🪙')
-        b.disabled=full||(!has&&coins<item.price)
+        const noTint=item.kind==='tint'&&art.look(hero)[0]!=='A'
+        const b=add(box,'button',noTint?'Barva jen pro hrdiny z knihovny':has?'Nasadit':full?'Plný počet životů':'Koupit · '+item.price+' 🪙')
+        b.disabled=noTint||full||(!has&&coins<item.price)
         b.onclick=()=>{
+          if(noTint)return
           if(!has){
             if(coins<item.price||item.kind==='life'&&lives>=(g.maxLives??99))return
             coins-=item.price

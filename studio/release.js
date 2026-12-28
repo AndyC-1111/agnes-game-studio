@@ -1,13 +1,13 @@
 // Generuje python tests/release.py
 const release={
-  "id": "2b6d8a672dca90499c51",
+  "id": "28b08e70e9797162b226",
   "version": "1.2.0",
   "files": {
-    "index.html": "sha256-i+/X3/23Vve8NO80nnUhMzK1X9nVUF8lOWST/SRTlUU=",
-    "tablet.css": "sha256-W71u8e4/6ablIvMGcGd7gT/ptSXwcyEaXUEjQVe4nEU=",
+    "index.html": "sha256-NSFShtCudpjPWLGIV4vJ+kNnDVOMtjvX+54gnbpTzvs=",
+    "tablet.css": "sha256-AYpMYRqi6z4r5MibNpre+5iYYQ2742yj28sJxSDQu+U=",
     "art.js": "sha256-x4fSk41ZKi75mGWfbHbd6Vl45wjQhCCLhjgJ4aT0+Sg=",
     "model.js": "sha256-uTx77XbgXbCpMnkOPZ9l0z3Kh9wRNvcxxpZZw4amLfk=",
-    "game.js": "sha256-xCBwfL7FfNMQ1hpZU2hZ/VaPG2iGy2wcqhvRx0H8/SU=",
+    "game.js": "sha256-8OWcFC3OS97rWW7/DPB7dhohq04MvnSEmk7xeFN5WMo=",
     "audio.js": "sha256-fZQ7f+u70XLwrjGL4JXYvEUAhf6u+UDb9CfDg6igrIA=",
     "audio-assets.js": "sha256-gFnZ4ejs4um1b5/Decix4+f0q7BxlOlzPy1328QGRJs=",
     "ideas.js": "sha256-KWPjp3Zd0lJx4ED/DKWvYaEO4zeJZyeq3Q+ZTXwchTo=",
