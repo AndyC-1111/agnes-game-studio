@@ -89,7 +89,7 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
     page.get_by_role("button", name="🎵 Zvuk a odměny", exact=True).tap()
     page.get_by_label("Hudba na pozadí").select_option("adventure")
     page.get_by_role("button", name="▶ Poslechnout / zastavit", exact=True).tap()
-    page.wait_for_function("audioElements.some(a=>!a.paused&&a.currentTime>0)")
+    page.wait_for_function("()=>audioElements.some(a=>!a.paused&&a.currentTime>0)")
     page.get_by_role("button", name="▶ Poslechnout / zastavit", exact=True).tap()
     assert page.evaluate("audioElements.every(a=>a.paused)")
     page.get_by_label("Obchůdek ve hře").select_option("true")
@@ -102,7 +102,7 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
     assert page.evaluate("p.shop.enabled&&p.audio.track==='adventure'&&p.maxLives===3")
 
     page.tap("#play")
-    page.wait_for_function("audioElements.some(a=>a.loop&&!a.paused&&a.currentTime>0)")
+    page.wait_for_function("()=>audioElements.some(a=>a.loop&&!a.paused&&a.currentTime>0)")
     page.tap("#sound-toggle")
     expect(page.locator("#sound-toggle")).to_contain_text("🔇")
     assert page.evaluate("audioElements.every(a=>a.paused)")
@@ -128,7 +128,7 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
     game.on("console", lambda m: csp.append(m.text) if "Content Security Policy" in m.text else None)
     game.goto(exported.as_uri())
     game.tap("#again")
-    game.wait_for_function("audioElements.some(a=>a.loop&&!a.paused&&a.currentTime>0)")
+    game.wait_for_function("()=>audioElements.some(a=>a.loop&&!a.paused&&a.currentTime>0)")
     collect(game)
     shop(game)
     assert not errors, errors

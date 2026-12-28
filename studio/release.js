@@ -1,6 +1,6 @@
 // Generuje python tests/release.py
 const release={
-  "id": "28b08e70e9797162b226",
+  "id": "c8b2043f129a91cc2ebf",
   "version": "1.2.0",
   "files": {
     "index.html": "sha256-NSFShtCudpjPWLGIV4vJ+kNnDVOMtjvX+54gnbpTzvs=",
@@ -13,7 +13,7 @@ const release={
     "ideas.js": "sha256-KWPjp3Zd0lJx4ED/DKWvYaEO4zeJZyeq3Q+ZTXwchTo=",
     "workshop.js": "sha256-FFJ9UhgcIZCrKqxMfg0ntGyXbBAl1fagRwjFiQ5/38I=",
     "tools.js": "sha256-NI00q9cJ9F1V5pEdg8IsJKLo2msaYwG+n5fejzO/Uw8=",
-    "editor.js": "sha256-8iVFdMLQUkmj0RYNlDUiZdrl86x5nqBlEimT76E2M/E=",
+    "editor.js": "sha256-2oWO5r+GXczT2dsqpdDp/ZY7UJCR2ntZ09ntU+AJNIo=",
     "tablet.js": "sha256-80zkhWVfii+j6dL9wRZXIZuDC/PSbyziZE0++SCwICA=",
     "manifest.webmanifest": "sha256-rx7zEjJD3kXcCld786ybWKXv4gt6uDpYeKI6HP1IkvI=",
     "icons/dilna-192.png": "sha256-oH58k/viGjxb+Lg5GIQsJKa03FK8bExc4xowrb7LEWg=",

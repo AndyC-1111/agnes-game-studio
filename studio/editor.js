@@ -61,13 +61,14 @@ function write(){
 }
 function save(){
   $('undo').disabled=!historyList.length
+  // I při čekání na zámek musí nová změna přepnout stav z Uloženo na Ukládám.
+  if(!warning&&JSON.stringify(data)!==baseline){
+    $('status').textContent='Ukládám…'
+    window.addEventListener('beforeunload',confirmLeave)
+  }
   if(pending)return
   // V podporovaných prohlížečích zamkni čtení i zápis pro současné změny ve dvou kartách.
   if(!warning&&navigator.locks){
-    if(JSON.stringify(data)!==baseline){
-      $('status').textContent='Ukládám…'
-      window.addEventListener('beforeunload',confirmLeave)
-    }
     pending=true
     navigator.locks.request(key,write).catch(()=>{
       pending=false
