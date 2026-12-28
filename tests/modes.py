@@ -175,6 +175,19 @@ def export(browser, errors, folder, mode):
         assert page.evaluate("p.enemyShot.image==='C1'&&p.playerShot.control==='off'")
     page.get_by_text("⚙ Pohyb", exact=True).tap()
     assert ("Gravitace" in page.locator("#panel").inner_text()) == (mode == "platform")
+    if mode == "top":
+        page.get_by_text("✦ Pokročilé", exact=True).tap()
+        page.locator("#panel select").filter(has_text="Dobrodružná cesta").select_option("2")
+        page.get_by_text("⚡ Pravidla", exact=True).tap()
+        page.get_by_text("🛒 Obchůdek", exact=True).tap()
+        page.locator("#sheet select").select_option("true")
+        page.get_by_label("Liška", exact=True).fill("3")
+        page.locator("#sheet nav button").first.tap()
+        page.get_by_text("💎 Odměny za poklady", exact=True).tap()
+        page.locator("#sheet select").select_option("C1")
+        page.get_by_label("Mince", exact=True).fill("4")
+        page.get_by_text("Uložit odměnu", exact=True).tap()
+        assert page.evaluate("p.track===2&&p.shop&&p.prices.fox===3&&p.rewards.C1.coins===4")
     expect(page.locator("#status")).to_have_text("✓ Uloženo")
     before = page.evaluate("p")
     assert before["mode"] == mode and before["auto"] == (mode == "up")
@@ -194,7 +207,10 @@ def export(browser, errors, folder, mode):
     offline = browser.new_page(offline=True, viewport=dict(width=640, height=360), has_touch=True, is_mobile=True)
     offline.on("pageerror", lambda e: errors.append(str(e)))
     offline.on("request", lambda r: errors.append(r.url))
-    offline.set_content((folder / "export").read_text())
+    offline.evaluate("() => {const Native=Audio;window.Audio=function(src){return window.song=new Native(src)}}")
+    html = (folder / "export").read_text()
+    assert html.count("data:audio/mpeg;base64,") == int(mode == "top")
+    offline.set_content(html)
     expect(offline.locator("#score")).to_contain_text("Úroveň 1")
     assert offline.locator("#fire").is_visible() == (mode == "right")
     assert offline.locator("#down").is_visible() == (mode != "platform")
@@ -205,6 +221,12 @@ def export(browser, errors, folder, mode):
           return r.width>=44&&r.height>=44&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1
         })"""), (w, h, mode)
     offline.tap("#again")
+    if mode == "top":
+        offline.wait_for_function("song.currentTime>0 && song.loop && !song.paused")
+        offline.tap("#audio")
+        offline.locator("dialog input").first.fill("0")
+        assert offline.evaluate("song.paused")
+        offline.locator("dialog button").first.tap()
     if mode == "right":
         offline.keyboard.down("x")
     offline.keyboard.down("ArrowUp" if mode == "up" else "ArrowRight")
@@ -218,7 +240,7 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
     errors = []
     test_engine(browser, errors)
     migration(browser, errors)
-    for mode in ["right", "up", "top", "platform"]:
+    for mode in ["top", "right", "up", "platform"]:
         export(browser, errors, Path(work), mode)
     assert not errors, errors
     browser.close()

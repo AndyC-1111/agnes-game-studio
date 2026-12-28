@@ -108,6 +108,37 @@
   d.playerShot.control='off';d.enemyShot.control='off'
   play(d);run(3000,'KeyX')
   check(score('♥ 3')&&!score('Výhra'),'vypnutá střelba')
+  {
+    const shop=demo()
+    Object.assign(shop,{shop:true,prices:{life:2,fox:3,pink:8},lives:97,maxLives:99,
+      rewards:{C1:{points:7,coins:6,lives:1}}})
+    shop.maps[0]=levelMap(shop)
+    shop.maps[0].splice(1,4,'S','C1','.','F')
+    shop.maps.push(shop.maps[0].map(t=>t==='C1'?'.':t))
+    play(shop)
+    run(200,right)
+    check(score('♥ 98')&&score('🪙 6')&&score('Body 7'),'kombinovaná odměna')
+    const product=name=>[...document.querySelectorAll('dialog:modal button')].find(b=>b.textContent.includes(name))
+    $('market').click()
+    check(product('Růžová').disabled,'nedostatek mincí')
+    product('Život').click()
+    check(product('Život').disabled,'strop životů')
+    product('Liška').click()
+    product('Zpět').click()
+    run(400,right)
+    check(score('Úroveň 2')&&score('🪙 1')&&score('♥ 99'),'přechod do další úrovně')
+    $('market').click()
+    check(product('Liška').textContent.includes('Obléct'),'vlastnictví vzhledu')
+    product('Zpět').click()
+    $('again').click()
+    check(score('🪙 0')&&score('♥ 97'),'nová hra')
+    for(const invalid of [{maxLives:96},{lives:100},{track:4},{prices:{life:-1}},
+      {rewards:{C1:{points:1,coins:-1,lives:1}}}]){
+      let rejected=false
+      try{project({...shop,...invalid})}catch{rejected=true}
+      check(rejected,'neplatná odměna nebo nastavení')
+    }
+  }
   game.stop()
 
   for(const mode of Object.keys(modes)){
