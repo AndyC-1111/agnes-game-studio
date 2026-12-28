@@ -160,6 +160,7 @@ dialog{padding:10px}
   #pad #fire,#pad:not(.free) #up{grid-column:span 2}
   .playing canvas{min-width:0;object-fit:contain}
 }
+#mix{min-width:44px;padding:4px}
 .shop-offer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #53577a;padding:8px 0}.shop-offer canvas{width:48px;height:48px;image-rendering:pixelated}.shop-offer span{flex:1}.shop-dialog{max-height:86dvh;overflow:auto}
 </style>
 <link rel="stylesheet" href="./tablet.css?v=1.2.0">
@@ -172,7 +173,7 @@ dialog{padding:10px}
 <div id="layout">
 <article>
 <nav id="levels"><select id="level" aria-label="Úroveň"></select><button id="add">＋ Úroveň</button><span id="coords">Klepni do mapy</span></nav>
-<nav id="hud" hidden><button id="back">← Do dílny</button><b id="score"></b><button id="shop" hidden>🛍 Obchod</button><button id="sound-toggle" hidden>🔊 Zvuk</button><button id="again">↻ Znovu</button></nav>
+<nav id="hud" hidden><button id="back">← Do dílny</button><b id="score"></b><button id="shop" hidden>🛍 Obchod</button><button id="mix" aria-label="Hlasitost" hidden>🎚</button><button id="sound-toggle" hidden>🔊 Zvuk</button><button id="again">↻ Znovu</button></nav>
 <canvas width="896" height="512" tabindex="0" aria-label="Mapa hry"></canvas>
 <nav id="pad" hidden>
 <button data-key="ArrowLeft" aria-label="Doleva">◀</button>

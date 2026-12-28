@@ -75,7 +75,7 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
       })))
       return values
     }""")
-    assert len(durations) == 10 and all(0.1 < duration < 60 for _, duration in durations), durations
+    assert len(durations) == 11 and all(0.1 < duration < 60 for _, duration in durations), durations
     print("Zvuková aktiva dekódována:", durations, flush=True)
 
     page.evaluate("""()=>{
@@ -107,6 +107,14 @@ with sync_playwright() as pw, TemporaryDirectory() as work:
     expect(page.locator("#sound-toggle")).to_contain_text("🔇")
     assert page.evaluate("audioElements.every(a=>a.paused)")
     page.tap("#sound-toggle")
+    page.tap("#mix")
+    page.get_by_label("Hudba", exact=True).fill("0")
+    assert page.evaluate("audioElements.filter(a=>a.loop).every(a=>a.paused)")
+    page.get_by_label("Efekty", exact=True).fill("0")
+    page.get_by_label("Hudba", exact=True).fill("42")
+    page.wait_for_function("()=>audioElements.some(a=>a.loop&&!a.paused&&a.volume===0.42)")
+    page.locator("#playShop button").tap()
+    assert page.evaluate("p.audio.musicVolume===35 && p.audio.effectsVolume===65")
     collect(page)
     shop(page)
     page.tap("#back")

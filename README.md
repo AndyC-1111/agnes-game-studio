@@ -10,11 +10,11 @@ Začni ukázkovou cestou nebo prázdnou mapou. V knihovně najdeš skupiny Zví�
 
 ## Zvuk, poklady a obchůdek
 
-V editoru otevři **Zvuk a odměny**. Vyber jednu ze tří původních hudebních smyček nebo nech hudbu vypnutou. Hlasitost hudby a krátkých zvuků je nezávislá. Zvuk spustí prohlížeč po interakci hráče.
+V editoru otevři **Zvuk a odměny**. Vyber jednu ze tří původních hudebních smyček nebo nech hudbu vypnutou. Hlasitost hudby a krátkých zvuků je nezávislá. Skladby Veselý les, Dobrodružná cesta a Tajemný svět vznikly pomocí Sound a každá trvá 20 sekund. Zvuk spustí prohlížeč po interakci hráče. V rozehrané hře můžeš přes 🎚 upravit hlasitost hudby a efektů zvlášť. Nula vypne daný zvuk. Tlačítko 🔊 ztlumí obojí.
 
 V knihovně jsou nové **Vzácné poklady**. Každý typ může mít vlastní počet bodů, mincí a životů navíc. Vlastní body nebo životy nahrazují společné pravidlo sběru, ostatní akce zůstávají. Životy jsou omezené nastaveným maximem 1–99.
 
-Volitelný **Obchůdek** prodává až šest nabídek za výhradně herní mince. Hráč si může koupit jinou postavu, barvu nebo život navíc. Mince a vlastněné kosmetické nabídky zůstávají při přechodu mezi úrovněmi a resetují se při novém spuštění hry. Nejsou potřeba žádné účty ani platby.
+Při zapnutém obchůdku dostaneš za poklad bez vlastní odměny jednu minci. Volitelný **Obchůdek** prodává až šest nabídek za výhradně herní mince. Hráč si může koupit jinou postavu, barvu nebo život navíc. Mince a vlastněné kosmetické nabídky zůstávají při přechodu mezi úrovněmi a resetují se při novém spuštění hry. Nejsou potřeba žádné účty ani platby.
 
 Zálohy starších her se načítají beze změny jejich společných pravidel; nové funkce se dají zapnout v editoru. Zvuky jsou součástí offline sady i samostatného HTML exportu.
 

@@ -122,7 +122,7 @@ function shot(enemy){
 const musicChoices=[['off','Bez hudby'],['forest','Veselý les'],['adventure','Dobrodružná cesta'],['mystery','Tajemný svět']]
 const rewardFields=[['points','Body',9999],['coins','Mince',9999],['lives','Životy navíc',99]]
 const defaultTreasureRewards=()=>Object.fromEntries(art.treasures.map((id,i)=>[
-  id,{points:[1,5,10,15,20,5,50,100,25,30][i],coins:[1,3,10,15,20,0,50,100,25,30][i],lives:[0,0,0,0,0,1,1,1,0,0][i]}
+  id,{points:[1,5,10,15,20,5,50,100,25,30,5,50,10,5,40][i],coins:[1,3,10,15,20,0,50,100,25,30,0,15,5,1,25][i],lives:[0,0,0,0,0,1,1,1,0,0,1,0,0,1,0][i]}
 ]))
 const defaultShop=()=>({enabled:false,items:[
   {kind:'tint',tint:12,price:30},{kind:'skin',image:art.nature.A[0],price:75},{kind:'life',price:50}

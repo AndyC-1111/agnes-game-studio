@@ -273,7 +273,7 @@ function economyPanel(panel){
   node(panel,'h3','Obchůdek')
   menu(panel,'Obchůdek ve hře',[[false,'Vypnuto'],[true,'Zapnuto']],p.shop.enabled,v=>{remember();p.shop.enabled=v;render()})
   if(!p.shop.enabled)return
-  node(panel,'p','Hráč nakupuje jen za nasbírané mince. Vzhledy a mince si ponechá mezi úrovněmi v jedné hře.')
+  node(panel,'p','Poklad bez vlastní odměny dá jednu minci. Hráč nakupuje jen za nasbírané mince. Vzhledy a mince si ponechá mezi úrovněmi v jedné hře.')
   const names=[['skin','Jiný hrdina'],['tint','Jiná barva'],['life','Život navíc']]
   const heroes=[...new Set([...art.nature.A,...art.catalog.A.map((_,i)=>art.code('A',i)),
     ...p.art.map((_,i)=>'U'+i).filter(t=>art.role(t,p)==='A')])]

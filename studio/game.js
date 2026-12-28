@@ -244,7 +244,7 @@ function engine(){
         if(action==='lose'){spawn();return true}
         break
       case 'next':
-        if(level+1<g.maps.length){level++;load();return true}
+        if(level+1<g.maps.length){sound.fx('win');level++;load();return true}
         end='Výhra! 🏆';return true
       case 'win':end='Výhra! 🏆';return true
       case 'end':end='Konec hry';return true
@@ -252,6 +252,7 @@ function engine(){
     return false
   }
   function enemyEvent(event,i,power=1){
+    if(event!=='defeat'&&event!=='clear')sound.fx('impact')
     const action=g.rules[event]
     if((action==='hurt'||action==='lose')&&ticks<shield)return false
     // Bonus patří k této úrovni, proto ho přičteme před případným přechodem.
@@ -387,10 +388,12 @@ function engine(){
       if(t==='F'){finish=true;continue}
       touching.add(i)
       if(contact.has(i))continue
+      if(t==='H')sound.fx('impact')
       let action=g.rules[t]
       if(t==='C'){
         const reward=g.treasures?.[map[i]]
         map[i]=roles[i]='.';remaining--;sound.fx('collect')
+        if(!reward&&g.shop?.enabled)coins++
         if(reward){
           points+=reward.points;levelPoints+=reward.points;coins+=reward.coins
           gainLife(reward.lives)
@@ -447,6 +450,8 @@ function engine(){
     const shop=$('#shop'),toggle=$('#sound-toggle')
     if(shop){shop.hidden=!g.shop?.enabled;shop.disabled=false;shop.onclick=showShop}
     if(toggle){toggle.hidden=!g.audio||(g.audio.track==='off'||!g.audio.musicVolume)&&!g.audio.effectsVolume;toggle.textContent='🔊 Zvuk';toggle.onclick=()=>toggle.textContent=sound.toggle()?'🔊 Zvuk':'🔇 Zvuk'}
+    const mix=$('#mix')
+    if(mix){mix.hidden=toggle.hidden;mix.onclick=showMixer}
     $('#again').onclick=()=>start(data,n)
     controls()
     time=performance.now();loop(time)
@@ -455,6 +460,27 @@ function engine(){
     if(!g.useLives||!count)return
     const next=Math.min(g.maxLives??99,lives+count)
     if(next>lives){lives=next;sound.fx('life')}
+  }
+  function showMixer(){
+    if(!g||end)return
+    paused=true;keys.clear();fireOnce=false;jumpUntil=0
+    shopDialog.replaceChildren()
+    const title=document.createElement('h2')
+    title.textContent='Hlasitost • 0 vypne zvuk'
+    shopDialog.append(title)
+    for(const [key,name] of [['musicVolume','Hudba'],['effectsVolume','Efekty']]){
+      if(key==='musicVolume'&&g.audio.track==='off')continue
+      const label=document.createElement('label'),input=document.createElement('input')
+      label.textContent=name
+      Object.assign(input,{type:'range',min:0,max:100,value:sound.volume(key)})
+      input.oninput=()=>sound.volume(key,+input.value)
+      if(key==='effectsVolume')input.onchange=()=>sound.fx('collect')
+      label.append(input);shopDialog.append(label)
+    }
+    const back=document.createElement('button')
+    back.textContent='Pokračovat ve hře'
+    back.onclick=closePanel
+    shopDialog.append(back);shopDialog.showModal()
   }
   function showShop(){
     if(!g||end||!g.shop?.enabled)return
@@ -495,11 +521,20 @@ function engine(){
           renderShop()
         }
       })
-      add(shopDialog,'button','Pokračovat ve hře').onclick=()=>shopDialog.close()
+      add(shopDialog,'button','Pokračovat ve hře').onclick=closePanel
     }
     renderShop();if(!shopDialog.open)shopDialog.showModal()
   }
-  shopDialog.addEventListener('close',()=>{paused=false;keys.clear();time=performance.now()})
+  function resumeGame(){
+    if(!paused||shopDialog.open)return
+    paused=false;keys.clear();time=performance.now()
+  }
+  function closePanel(){
+    shopDialog.close()
+    // Událost close přijde později, první stisk po návratu už patří hře.
+    resumeGame()
+  }
+  shopDialog.addEventListener('close',resumeGame)
   function controls(){
     const pad=$('#pad')
     const manual=g.playerShot.control==='manual'
