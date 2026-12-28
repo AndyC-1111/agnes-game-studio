@@ -110,6 +110,7 @@ def test_app(ctx, url, site):
     page.fill("#name", "Moje kresba")
     expect(page.locator("#status")).to_have_text("✓ Uloženo")
     read = "localStorage.getItem('agnes-game-studio-v1')"
+    page.wait_for_function("""()=>JSON.parse(localStorage.getItem('agnes-game-studio-v1')).items[0].name==='Moje kresba'""")
     saved = page.evaluate(read)
     assert json.loads(saved)["items"][0]["art"]
 
@@ -117,7 +118,7 @@ def test_app(ctx, url, site):
     ctx.set_offline(True)
     page.reload()
     expect(page.locator("#name")).to_have_value("Moje kresba")
-    assert page.evaluate(read) == saved
+    assert page.evaluate(read) == saved, (json.loads(saved), json.loads(page.evaluate(read)))
     ctx.set_offline(False)
     page.wait_for_load_state("networkidle")
 

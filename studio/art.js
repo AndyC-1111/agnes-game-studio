@@ -143,21 +143,26 @@ function artwork(){
   collection('Domovy','F',['Nora','Dutý strom','Hnízdo','Pelíšek','Jeskyně'])
   collection('Příroda','P',['Tráva','Písek','Kameny','Mostek','Spadlý strom'])
   collection('Příroda','D',['Voda','Keř','Lekníny','Rákosí','Kaktus'])
-  const treasure=(name,colors,pattern)=>add('Poklady',name,colors,pattern,'C')
-  const coin='..11111/.1222221/123222221/122212221/122112221/122212221/122111221/.1222221/..11111'
-  treasure('Stříbrňák','f8215',coin)
-  treasure('Dukát','45213',coin)
-  const gem='..111111/.12332221/1233322221/1111111111/.12222221/..122221/...1221/....11'
-  treasure('Rubín','c3215',gem)
-  treasure('Smaragd','76215',gem)
-  const chest='.111111111/12232223221/12232223221/33333333333/11113431111/12223332221/12232223221/11111111111'
-  treasure('Pirátská truhla','ed512',chest)
-  treasure('Ledová truhla','a9821',chest)
-  treasure('Lektvar','825c1','...333/...121/...121/..12221/.1244441/124424441/144444441/.1111111')
-  treasure('Kouzelný prsten','5b281','...222/..23222/...222/..11111/.13....1/.1.....1/.1.....1/..11111')
-  treasure('Perla v mušli','c2bf1','....222/...22222/1..22222..1/131.222.131/.131111131/..1333331/...11111')
-  treasure('Čtyřlístek','76251','.112..211/1222112221/1222112221/.11111111/1222112221/1222112221/.112.1211/.....1/......1')
   nature.world=[11,12,13,14,15]
+  // Nové poklady mají vlastní identifikátory až za staršími položkami.
+  const treasure=(name,palette,rows)=>add('Vzácné poklady',name,palette,rows,'C')
+  const treasures=[
+    treasure('Zlatá mince','5e32','...1111/...12221/..123321/..123321/..123321/...12221/....111'),
+    treasure('Stříbrná mince','f291','...1111/..122221/.12233221/.12233221/.12233221/..122221/...1111'),
+    treasure('Safír','9821','..222222/..211112/.21133112/211111112/..111112/...112/....2'),
+    treasure('Rubín','3421','..222222/..211112/.21133112/211111112/..111112/...112/....2'),
+    treasure('Zlatý žalud','5d24','....3/...333/..22222/.2222222/.2111112/.1111411/..11111/...111'),
+    treasure('Kouzelné srdce','3c21','..111..111/.1111111111/11121111111/11111111111/.111111111/..1111111/...11111/....111/.....1'),
+    treasure('Královský diamant','82c5','...333333/..32211233/.3211221233/321112211233/.2222222222/..21111112/...211112/....2222/.....22'),
+    treasure('Zlatá truhla','5d32','..111111111/..122222221/.12222222221/111111111111/122211112221/122214412221/122211112221/111111111111'),
+    treasure('Lesní poklad','7d54','...1111/...1221/..122221/.12222221/3333333333/.33343333/..333333/..333333'),
+    treasure('Perla','8f2c','...22222/..2233322/.233333332/.233323332/.233333332/..2233322/...22222'),
+    treasure('Lektvar','825c1','...333/...121/...121/..12221/.1244441/124424441/144444441/.1111111'),
+    treasure('Kouzelný prsten','5b281','...222/..23222/...222/..11111/.13....1/.1.....1/.1.....1/..11111'),
+    treasure('Perla v mušli','c2bf1','....222/...22222/1..22222..1/131.222.131/.131111131/..1333331/...11111'),
+    treasure('Čtyřlístek','76251','.112..211/1222112221/1222112221/.11111111/1222112221/1222112221/.112.1211/.....1/......1'),
+    treasure('Ledová truhla','a9821','.111111111/12232223221/12232223221/33333333333/11113431111/12223332221/12232223221/11111111111')
+  ]
   // Předpona mění jen funkci konkrétního dílku, např. E:A13.
   const look=t=>t[1]===':'?t.slice(2):t
   const role=(t,g)=>t[0]==='U'?g.art[Number(t.slice(1))].role:t[0]
@@ -648,5 +653,5 @@ function artwork(){
     }
     return {tile,landscape}
   }
-  return {nature,worlds,catalog,colors,code,role,look,assign,label,groups,paint}
+  return {nature,treasures,worlds,catalog,colors,code,role,look,assign,label,groups,paint}
 }

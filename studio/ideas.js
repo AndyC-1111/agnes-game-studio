@@ -11,7 +11,7 @@ const tips={
 }
 const flying=g=>['up','right'].includes(g.mode)
 function suggestions(g,r){
-  const first=art.nature[r]||[]
+  const first=r==='C'?[...art.nature.C,...art.treasures]:art.nature[r]||[]
   return [...first,...usualSuggestions(g,r)]
 }
 function usualSuggestions(g,r){
