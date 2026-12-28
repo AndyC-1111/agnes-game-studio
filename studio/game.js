@@ -479,7 +479,7 @@ function engine(){
     }
     const back=document.createElement('button')
     back.textContent='Pokračovat ve hře'
-    back.onclick=()=>shopDialog.close()
+    back.onclick=closePanel
     shopDialog.append(back);shopDialog.showModal()
   }
   function showShop(){
@@ -521,11 +521,20 @@ function engine(){
           renderShop()
         }
       })
-      add(shopDialog,'button','Pokračovat ve hře').onclick=()=>shopDialog.close()
+      add(shopDialog,'button','Pokračovat ve hře').onclick=closePanel
     }
     renderShop();if(!shopDialog.open)shopDialog.showModal()
   }
-  shopDialog.addEventListener('close',()=>{paused=false;keys.clear();time=performance.now()})
+  function resumeGame(){
+    if(!paused||shopDialog.open)return
+    paused=false;keys.clear();time=performance.now()
+  }
+  function closePanel(){
+    shopDialog.close()
+    // Událost close přijde později, první stisk po návratu už patří hře.
+    resumeGame()
+  }
+  shopDialog.addEventListener('close',resumeGame)
   function controls(){
     const pad=$('#pad')
     const manual=g.playerShot.control==='manual'
