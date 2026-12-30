@@ -1,9 +1,9 @@
 // Generuje python tests/release.py
 const release={
-  "id": "048df57d4794edd26b2a",
-  "version": "1.5.0",
+  "id": "edad5bf127328c1430f1",
+  "version": "1.5.1",
   "files": {
-    "index.html": "sha256-EJDosEkxCR5GQI5aYq6WoGkfH7I/JXqS8UpKmMlVEkQ=",
+    "index.html": "sha256-1eT+LehnAUpy+5UQdVZldT91jjcdygHdPI7M7uHQPjw=",
     "tablet.css": "sha256-AYpMYRqi6z4r5MibNpre+5iYYQ2742yj28sJxSDQu+U=",
     "art.js": "sha256-x4fSk41ZKi75mGWfbHbd6Vl45wjQhCCLhjgJ4aT0+Sg=",
     "model.js": "sha256-SwZ0uWxuWRV7qbjxdQg8wX9sE1BXgAXV/N8m1/BNQo8=",
