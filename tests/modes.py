@@ -188,7 +188,7 @@ def export(browser, errors, folder, mode):
     backup = (folder / "download").read_bytes()
     assert json.loads(backup) == before
     page.set_input_files("#file", dict(name="hra.json", mimeType="application/json", buffer=backup))
-    page.wait_for_function("data.items.length === 2")
+    expect(page.locator("dialog").first).not_to_be_visible()
     assert page.evaluate("data.items.length") == 2 and page.evaluate("p") == before
     page.close()
     offline = browser.new_page(offline=True, viewport=dict(width=640, height=360), has_touch=True, is_mobile=True)
