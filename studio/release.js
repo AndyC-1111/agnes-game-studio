@@ -1,9 +1,9 @@
 // Generuje python tests/release.py
 const release={
-  "id": "4148b3a302352ab33790",
-  "version": "1.7.1",
+  "id": "1f5456976e7056f16734",
+  "version": "1.7.2",
   "files": {
-    "index.html": "sha256-lCWtvfZ+xNXL+Erm1/HjOCJUToPNKWC53VFXRhk5Emg=",
+    "index.html": "sha256-myDi0LhDMGJJk9nqpSEu+jxWwbv21Y7ykc/rkzVI6+E=",
     "tablet.css": "sha256-AYpMYRqi6z4r5MibNpre+5iYYQ2742yj28sJxSDQu+U=",
     "art.js": "sha256-jRI/xaupgHf0hPsRMRk4P1GDMBYBicJDd0X8m7gkYV0=",
     "model.js": "sha256-RsoFq3f6RgHiOsn6J4NDWi0SOzbn+Nv1X1vDu+UIOv4=",
@@ -13,7 +13,7 @@ const release={
     "ideas.js": "sha256-JDYymf5rCYTX0nzi3Jaktp5DtoXVzb0qc2Tp7aRx0j4=",
     "workshop.js": "sha256-SkAGRhwxqf8U09eLB7Hjwx5oQS5edXA0ws3DNuYxDNY=",
     "tools.js": "sha256-OyUtI908zswt3Rg2NWRHZLPFNZBD7o/3DLAG2FX5YlA=",
-    "editor.js": "sha256-4L6e5zXpLBohN2Nfl1Qnix6r1/q4XxXgLcDOxw4mS7c=",
+    "editor.js": "sha256-VT5Htp1d93leeTWRevvdNyDvJq3FbuGDmgJ7/jkPQaU=",
     "tablet.js": "sha256-80zkhWVfii+j6dL9wRZXIZuDC/PSbyziZE0++SCwICA=",
     "manifest.webmanifest": "sha256-rx7zEjJD3kXcCld786ybWKXv4gt6uDpYeKI6HP1IkvI=",
     "icons/dilna-192.png": "sha256-oH58k/viGjxb+Lg5GIQsJKa03FK8bExc4xowrb7LEWg=",
