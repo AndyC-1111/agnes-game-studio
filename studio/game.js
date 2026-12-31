@@ -83,6 +83,10 @@ function engine(){
         c.save();c.translate(s.x-9,s.y-9);c.scale(18/32,18/32)
         sprite(s.image,0,0,g);c.restore()
       }
+      if(shieldTime>0){
+        c.save();c.strokeStyle='#8defff';c.fillStyle='#82d5fb38';c.lineWidth=2
+        c.beginPath();c.arc(x+12,y+13,22,0,Math.PI*2);c.fill();c.stroke();c.restore()
+      }
       if(shield>ticks)c.globalAlpha=.6
       if(hero===g.hero&&tint===g.tint)sprite(hero,x-4,y-6,g)
       else {
@@ -123,7 +127,7 @@ function engine(){
     remaining=totalItems=roles.filter(t=>t==='C').length
     visited=new Set()
     open=!Object.keys(g.rules).some(k=>enabled(k)&&(g.rules[k]==='open'||g.bonus[k]==='open'))
-    gravity=g.gravities[level]||g.gravity;speed=g.speed;jump=g.jump
+    gravity=g.gravities[level]||g.gravity;speed=Math.min(360,g.speed+speedBonus);jump=Math.min(7,g.jump+jumpBonus)
     tracks=[];enemies=new Set();blocks=new Map();waves=Array(10).fill(0)
     roles.forEach((t,i)=>{
       if(t!=='E')return
@@ -240,6 +244,7 @@ function engine(){
       case 'reset':spawn();return true
       case 'hurt':
       case 'lose':
+        if(shieldTime>0){if(action==='lose'){spawn();return true}return false}
         sound.fx('hurt')
         if(g.goals.clean){end='Ztráta života!';return true}
         shield=ticks+120
@@ -260,7 +265,7 @@ function engine(){
   }
   function enemyEvent(event,i,power=1){
     const action=g.rules[event]
-    if((action==='hurt'||action==='lose')&&ticks<shield)return false
+    if((action==='hurt'||action==='lose')&&(ticks<shield||shieldTime>0))return false
     // Bonus patří k této úrovni, proto ho přičteme před případným přechodem.
     act(g.bonus[event])
     if(action!=='damage'&&action!=='remove')return act(action,event==='struck'?power:1)
@@ -370,6 +375,7 @@ function engine(){
   function step(){
     const feet=y+26
     ticks++
+    if(shieldTime>0)shieldTime--
     if(g.timer&&ticks===g.timer*120&&act(g.rules.time))return
     if(g.goals.limit&&ticks>g.goals.limit*120){end='Čas vypršel!';return}
     if(move())return
@@ -434,6 +440,7 @@ function engine(){
     const text=hud.join(' · ')
     const score=$('#score')
     if(score.textContent!==text)score.textContent=text
+    shieldButton()
     if(end){
       document.dispatchEvent(new CustomEvent('gameover',{detail:end}))
       sound.finish();if(end.startsWith('Výhra'))sound.fx('win')
@@ -450,9 +457,11 @@ function engine(){
     stop()
     g=data;w=g.width;h=g.height;view=viewport(g);platform=g.mode==='platform'
     combined=Object.keys(g.goals).length>0
-    level=n;lives=Math.min(g.lives,g.maxLives??99);points=coins=0;owned=new Set();hero=g.hero;tint=g.tint;paused=false;end='';load()
+    shieldStock=[];shieldTime=0
+    level=n;lives=Math.min(g.lives,g.maxLives??99);points=coins=speedBonus=jumpBonus=0;owned=new Set();hero=g.hero;tint=g.tint;paused=false;end='';load()
     sound.start(g.audio)
-    const shop=$('#shop'),toggle=$('#sound-toggle')
+    const shop=$('#shop'),toggle=$('#sound-toggle'),shieldUse=$('#shield-use')
+    if(shieldUse)shieldUse.onclick=useShield
     if(shop){shop.hidden=!g.shop?.enabled;shop.disabled=false;shop.onclick=showShop}
     if(toggle){toggle.hidden=!g.audio||(g.audio.track==='off'||!g.audio.musicVolume)&&!g.audio.effectsVolume;toggle.textContent='🔊 Zvuk';toggle.onclick=()=>toggle.textContent=sound.toggle()?'🔊 Zvuk':'🔇 Zvuk'}
     $('#again').onclick=()=>start(data,n)
@@ -464,50 +473,109 @@ function engine(){
     const next=Math.min(g.maxLives??99,lives+count)
     if(next>lives){lives=next;sound.fx('life')}
   }
+  function shieldButton(){
+    const b=$('#shield-use')
+    if(!b)return
+    b.hidden=!shieldStock.length&&!shieldTime
+    b.disabled=!!end||!shieldStock.length||shieldTime>0
+    const text=shieldTime>0?'🛡 '+Math.ceil(shieldTime/120)+' s':'🛡 '+shieldStock.length+'×'
+    if(b.textContent!==text)b.textContent=text
+    b.title=shieldTime>0?'Štít je zapnutý':'Použít štít ('+(shieldStock[0]||0)+' s)'
+    b.setAttribute('aria-label',b.title)
+  }
+  function useShield(){
+    if(!g||paused||end||shieldTime||!shieldStock.length)return
+    shieldTime=120*shieldStock.shift()
+    sound.fx('equip');shieldButton()
+  }
+  function leaveShop(){
+    if(!paused)return
+    paused=false;keys.clear();time=performance.now()
+  }
   function showShop(){
     if(!g||end||!g.shop?.enabled)return
-    paused=true;keys.clear();fireOnce=false;jumpUntil=0
+    paused=true;keys.clear();fireOnce=false;jumpUntil=0;sound.fx('open')
     const add=(parent,tag,text='')=>{
       const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
     }
+    shopDialog.scrollTop=0
     function renderShop(){
+      const scroll=shopDialog.scrollTop||0
       shopDialog.replaceChildren()
       add(shopDialog,'h2','🛍 Obchůdek')
-      add(shopDialog,'p','🪙 '+coins+' · Pouze mince nasbírané ve hře')
-      const original=add(shopDialog,'button','Původní vzhled')
+      const balance=add(shopDialog,'div');balance.className='shop-balance'
+      add(balance,'p','🪙 '+coins+' · Pouze mince nasbírané ve hře')
+      const original=add(balance,'button','Původní vzhled')
       original.onclick=()=>{hero=g.hero;tint=g.tint;renderShop()}
-      g.shop.items.forEach((item,i)=>{
-        if(item.kind==='life'&&!g.useLives)return
-        const box=add(shopDialog,'div');box.className='shop-offer'
-        const name=item.kind==='life'?'♥ Život navíc':item.kind==='skin'?'Nový hrdina: '+art.label(item.image,g):'Nová barva'
-        if(item.kind!=='life'){
-          const pic=add(box,'canvas');pic.width=pic.height=48
-          icon(pic,item.kind==='skin'?item.image:hero,{...g,tint:item.kind==='tint'?item.tint:0})
-        }
-        add(box,'span',name)
-        const has=owned.has(i),full=item.kind==='life'&&lives>=(g.maxLives??99)
-        const noTint=item.kind==='tint'&&art.look(hero)[0]!=='A'
-        const b=add(box,'button',noTint?'Barva jen pro hrdiny z knihovny':has?'Nasadit':full?'Plný počet životů':'Koupit · '+item.price+' 🪙')
-        b.disabled=noTint||full||(!has&&coins<item.price)
-        b.onclick=()=>{
-          if(noTint)return
-          if(!has){
-            if(coins<item.price||item.kind==='life'&&lives>=(g.maxLives??99))return
-            coins-=item.price
-            if(item.kind!=='life')owned.add(i)
-            sound.fx('buy')
-          }
-          if(item.kind==='life')gainLife(1)
-          else if(item.kind==='skin'){hero=item.image;tint=0}
-          else tint=item.tint
-          renderShop()
-        }
+      const stock=shieldStock.length?'Zásoba štítů: '+shieldStock.map(s=>s+' s').join(', ')+'. ':''
+      if(g.shop.items.some(o=>o.kind==='shield'))add(shopDialog,'p',stock+'Štít koupíš do zásoby. Ve hře klepni na 🛡 (nebo stiskni B), až ho potřebuješ.')
+      const groups=[
+        ['♥ Životy a ochrana',['life','shield']],
+        ['⚡ Vylepšení',['speed','jump']],
+        ['🎭 Převleky a barvy',['skin','tint']]
+      ]
+      // Stejný převlek/barvu prodávej jen jednou, za nejnižší cenu.
+      const cosmeticKey=item=>item.kind==='skin'?'skin:'+item.image:item.kind==='tint'?'tint:'+item.tint:null
+      const available=g.shop.items.map((item,i)=>({item,i})).filter(({item,i})=>{
+        if(item.kind==='life'&&!g.useLives||item.kind==='jump'&&!platform)return false
+        const key=cosmeticKey(item)
+        return !key||!g.shop.items.some((other,j)=>cosmeticKey(other)===key&&(other.price<item.price||other.price===item.price&&j<i))
       })
-      add(shopDialog,'button','Pokračovat ve hře').onclick=()=>shopDialog.close()
+      for(const [title,kinds] of groups){
+        const offers=available.filter(({item})=>kinds.includes(item.kind))
+        if(!offers.length)continue
+        add(shopDialog,'h3',title)
+        const grid=add(shopDialog,'div');grid.className='shop-grid'
+        for(const {item,i} of offers){
+          const box=add(grid,'div');box.className='shop-offer'
+          const amount=item.amount??1,seconds=item.seconds??5
+          const effects={life:'+'+amount+' ♥ život'+(amount===1?'':amount<5?'y':'ů'),skin:'Vzhled: '+(item.kind==='skin'?art.label(item.image,g):''),tint:'Nová barva',speed:'Trvale rychlost +50',jump:'Trvale skok +1',shield:'Štít na '+seconds+' s · použij později'}
+          const cosmetic=['skin','tint'].includes(item.kind)
+          if(cosmetic){
+            const pic=add(box,'canvas');pic.width=pic.height=48
+            icon(pic,item.kind==='skin'?item.image:hero,{...g,tint:item.kind==='tint'?item.tint:0})
+          }else{
+            const pic=add(box,'span',{life:amount===1?'🥕':amount<=3?'🧺':'🍯',shield:seconds<=5?'🌰':'🫧',speed:'🚀',jump:'🍃'}[item.kind]);pic.className='shop-icon'
+          }
+          const detail=add(box,'div');add(detail,'strong',item.name||(item.kind==='skin'?art.label(item.image,g):effects[item.kind]))
+          add(detail,'small',effects[item.kind]+(cosmetic?' · zůstává mezi úrovněmi':''))
+          const has=owned.has(i)
+          const full=item.kind==='life'&&lives>=(g.maxLives??99)
+          const notEnoughRoom=item.kind==='life'&&(g.maxLives??99)-lives<amount
+          const maxed=item.kind==='speed'&&speed>=360||item.kind==='jump'&&jump>=7
+          const fixed=has&&!cosmetic
+          const noTint=item.kind==='tint'&&art.look(hero)[0]!=='A'
+          const stockFull=item.kind==='shield'&&shieldStock.length>=5
+          const b=add(box,'button',noTint?'Barva jen pro hrdiny z knihovny':fixed?'Zakoupeno':has?'Nasadit':full?'Plný počet životů':notEnoughRoom?'Chybí méně než '+amount+' životů':stockFull?'Zásoba plná (5)':maxed?'Maximum dosaženo':'Koupit · '+item.price+' 🪙')
+          b.disabled=noTint||full||notEnoughRoom||maxed||fixed||stockFull||(!has&&coins<item.price)
+          if(!has&&coins<item.price){b.title='Chybí '+(item.price-coins)+' mincí';add(detail,'small',b.title)}
+          b.onclick=()=>{
+            if(b.disabled)return
+            if(!has){
+              if(coins<item.price)return
+              coins-=item.price
+              if(!['life','shield'].includes(item.kind))owned.add(i)
+              sound.fx('buy')
+            }
+            if(item.kind==='life')gainLife(amount)
+            else if(item.kind==='skin'){hero=item.image;tint=0}
+            else if(item.kind==='tint')tint=item.tint
+            else if(item.kind==='speed'){speedBonus+=50;speed=Math.min(360,speed+50)}
+            else if(item.kind==='jump'){jumpBonus++;jump=Math.min(7,jump+1)}
+            else if(item.kind==='shield')shieldStock.push(seconds)
+            if(cosmetic)sound.fx('equip')
+            shieldButton();renderShop()
+          }
+        }
+      }
+      if(!available.length)add(shopDialog,'p','V tomto typu hry zatím není vhodná nabídka.')
+      const footer=add(shopDialog,'div');footer.className='shop-footer'
+      add(footer,'button','Pokračovat ve hře').onclick=()=>{leaveShop();shopDialog.close()}
+      shopDialog.scrollTop=scroll
     }
     renderShop();if(!shopDialog.open)shopDialog.showModal()
   }
-  shopDialog.addEventListener('close',()=>{paused=false;keys.clear();time=performance.now()})
+  shopDialog.addEventListener('close',()=>{if(!shopDialog.open)leaveShop()})
   function controls(){
     const pad=$('#pad')
     const manual=g.playerShot.control==='manual'
@@ -519,6 +587,7 @@ function engine(){
   }
   for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
     if(!g||paused||end)return
+    if(e.code==='KeyB'){if(event==='keydown'&&!e.repeat)useShield();e.preventDefault();return}
     const key=e.code==='Space'?'ArrowUp':e.code==='KeyX'?'Fire':e.key
     if(!key.startsWith('Arrow')&&key!=='Fire')return
     e.preventDefault()
